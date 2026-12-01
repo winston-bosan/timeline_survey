@@ -381,9 +381,9 @@ body.docked{padding-bottom:84px}
     <div id="defS">
       <details class="panel" id="sarDef" open><summary>Resolution criteria (AI 2027 SAR)</summary>
         <div class="pbody">
-          <p><strong>Superhuman AI Researcher (SAR)</strong> = an AI system that can do the job of the best human AI researcher—including research taste, experiment selection, prioritization, and implementation—<strong>30× faster</strong>, while running <strong>30× as many parallel copies</strong> as the company's human researchers (using ~5% of the company's compute).</p>
+          <p><strong>Superhuman AI Researcher (SAR)</strong> = an AI system that can do the job of the best human AI researcher on all cognitive AI research tasks, faster, and cheaply enough to run lots of copies.</p>
           <p class="sub">Fine print</p>
-          <p>Adapted from the <em>AI 2027</em> takeoff framework. Unlike a Superhuman Coder (SC), which automates coding and experiment execution, SAR has enough research taste and breadth of expertise across sub-domains that a frontier AI lab could replace its human research staff with autonomous AI swarms.</p>
+          <p>From the <em>AI 2027</em> milestones table: whereas a <em>Superhuman Coder (SC)</em> can do the job of the best human coder on tasks involved in AI research (faster, and cheaply enough to run lots of copies), <strong>SAR</strong> extends this to all cognitive AI research tasks—including research taste, experiment selection, prioritization, and interpreting results—with no fixed speed or copy-count ratio required.</p>
           <p class="sub">Two-round discussion</p>
           <p>Submit your initial forecast first. After the group discussion, return to this tab under the same name to adjust your curve (your Round 1 curve stays visible as a dashed reference) and tag whose model changed your view the most.</p>
         </div>
@@ -1391,7 +1391,7 @@ function syncHeader(v){
   $('pageKick').textContent=v==='C'?'China and AI':isSar?'SAR timelines · AI 2027':'TAI timelines';
   $('pageH').textContent=v==='C'?'What do you expect?':isSar?'When will a Superhuman AI Researcher arrive?':'When will transformative AI arrive?';
   $('pageSub').hidden=v==='C';
-  if(v!=='C')$('pageSubT').textContent=isSar?'SAR = AI that can do the best human AI researcher\'s job 30× faster with 30× more copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
+  if(v!=='C')$('pageSubT').textContent=isSar?'SAR = an AI system that can do the best human AI researcher\'s job on all cognitive AI research tasks, faster, and cheaply enough to run lots of copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
   $('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F';
   if(v==='F'||(v==='R'&&R.topic==='tai'))$('def'+(v==='R'?'R':'F')).appendChild($('pageDef'));
   if(v==='S'||(v==='R'&&R.topic==='sar'))$(v==='R'?'defRSar':'defS').appendChild($('sarDef'));
