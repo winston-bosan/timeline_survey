@@ -45,6 +45,12 @@ input[type=number],td.num,.stats .v,.hero .v{font-variant-numeric:tabular-nums}
 
 /* top bar */
 .top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.opTrigger{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:var(--surface);color:var(--surface);cursor:default;padding:0;z-index:12;user-select:none}
+.opTrigger:focus-visible{outline:none}
+.opBar{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.opBar>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:var(--sunk);color:var(--muted)}
+.pill.up{background:var(--accent-soft);color:var(--ink)}
 .tabs{max-width:880px;margin:0 auto;padding:0 16px;display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
 .tabs a{padding:13px 0 11px;border-bottom:2px solid transparent;color:var(--muted);text-decoration:none;white-space:nowrap;font-weight:500}
 .tabs a:hover{color:var(--ink)}
@@ -270,6 +276,7 @@ body.docked{padding-bottom:84px}
 <body>
 <header class="top">
   <nav class="tabs" aria-label="Views"><a href="#forecast" id="tabF">TAI<span class="xl"> forecast</span></a><a href="#sar" id="tabS">SAR<span class="xl"> forecast</span></a><a href="#china" id="tabC">China<span class="xl"> questions</span></a><a href="#results" id="tabR">Everyone<span class="xl">'s forecasts</span><span class="badge" id="nCount"></span></a></nav>
+  <button class="opTrigger" id="opTrigger" type="button" tabindex="-1" aria-label="Operator view">·</button>
 </header>
 <main class="wrap">
   <header class="qhead">
@@ -479,6 +486,47 @@ body.docked{padding-bottom:84px}
       <details class="panel" id="srIndiv"><summary>Individual SAR forecasts</summary>
         <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th class="num">Round 1</th><th class="num">Latest</th><th class="num">Shift</th><th>Most influenced by</th><th>Note</th></tr></thead><tbody id="srBody"></tbody></table></div>
       </details>
+    </div>
+  </section>
+
+  <section id="viewOp" hidden>
+    <div class="panel">
+      <div class="opBar">
+        <div><h2 class="ph">Operator view · SAR discussion monitor</h2><span class="pill up" id="opUpdatedAt"></span></div>
+        <div><button class="btn sm" id="opRefresh" type="button">Refresh from sheet</button><button class="btn sm" id="opClose" type="button">Exit operator view</button></div>
+      </div>
+      <div class="stats" id="opTiles"></div>
+      <div class="bar">
+        <div>
+          <div class="seg" id="opView" role="group" aria-label="Curve type"><button type="button" data-v="cdf">Cumulative</button><button type="button" data-v="pdf">Annual</button></div>
+          <div class="seg" id="opAvg" role="group" aria-label="Averaging method"><button type="button" data-v="geo">Geo mean of odds</button><button type="button" data-v="arith">Arithmetic mean</button></div>
+        </div>
+        <div><span class="lbl">Show until</span><div class="seg" id="opHor" role="group" aria-label="Chart horizon"><button type="button" data-v="2035">2035</button><button type="button" data-v="2050">2050</button><button type="button" data-v="2100">2100</button></div></div>
+      </div>
+      <div class="bar">
+        <label class="lbl"><input type="checkbox" id="opShowAll" checked> Show all individual forecasts</label>
+        <label class="lbl"><input type="checkbox" id="opShowInit" checked> Show Round 1 (before discussion) pooled curve</label>
+      </div>
+      <div class="legend" id="opLegend"></div>
+      <div class="chart" id="opChart"><div class="plot"></div><div class="guide"></div><div class="tip"></div></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="ph">How everyone's forecasts shifted in the discussion</h2>
+      <p class="note" id="opShiftEmpty" hidden></p>
+      <div class="vizSvg" id="opShiftChart"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="ph">Influence network &amp; most influential models</h2>
+      <p class="note">Arrows point from the cited model to the participant who updated. Hover or click any node to isolate their connections. Orange = pulled earlier, green = pushed later.</p>
+      <div class="vizSvg" id="opNetChart"></div>
+      <div class="leaders" id="opLeaders"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="ph" id="opTableH">All participants</h2>
+      <div class="tblw"><table><thead><tr><th>Name</th><th>Status</th><th class="num">Round 1</th><th class="num">Latest</th><th class="num">Shift</th><th>Most influenced by</th><th>Note</th></tr></thead><tbody id="opBody"></tbody></table></div>
     </div>
   </section>
 </main>
@@ -1155,7 +1203,7 @@ async function bootS(){
   if(apiSet)try{const j=await (await fetch(API+'?tab=sar')).json();
     SR.ok=!!(j.ok&&j.tab==='sar'&&Array.isArray(j.rows));
     if(SR.ok)SR.rows=j.rows.map((r,i)=>cleanRow('sr'+i,rowDoc(r))).filter(Boolean)}catch(e){SR.msg='SAR forecasts could not be loaded'}
-  SR.loaded=true;sarNameHint();updateSarSubmit();if(!$('viewR').hidden&&R.topic==='sar')renderSarResults();
+  SR.loaded=true;sarNameHint();updateSarSubmit();if(!$('viewOp').hidden)renderOperator();else if(!$('viewR').hidden&&R.topic==='sar')renderSarResults();
 }
 
 /* ---------- SAR results + shift dumbbell + influence network ---------- */
@@ -1395,13 +1443,80 @@ $('coachSkip').addEventListener('click',()=>tour(null));
 $('tourBtn').addEventListener('click',()=>tour(0,!$('viewS').hidden?'sar':'tai'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('coach').hidden)tour(null)});
 
+/* ---------- operator panel ---------- */
+const OP={view:'cdf',avg:'geo',horizon:2050,showAll:true,showInit:true,prevHash:'#sar'};
+function renderOperator(){
+  const hist=sarHistory(),rows=hist.map(h=>h.latest),initRows=hist.map(h=>h.first),updaters=hist.filter(h=>h.updated);
+  const host=$('opChart'),series=[],leg=$('opLegend');leg.textContent='';
+  const addLeg=(name,color,cls)=>{const s=document.createElement('span'),l=document.createElement('span');l.className='ln '+(cls||'');l.style.borderTopColor=color;s.appendChild(l);s.appendChild(document.createTextNode(name));leg.appendChild(s)};
+  let agg=null,initAgg=null;
+  if(rows.length){
+    if(OP.showAll){
+      rows.forEach(r=>series.push({pts:gridPts(average([r],'arith'),OP.view),color:'var(--line2)',width:1.15}));
+      addLeg('All individuals ('+rows.length+')','var(--line2)','thin');
+    }
+    if(updaters.length&&OP.showInit){
+      initAgg=average(initRows,OP.avg);
+      series.push({pts:gridPts(initAgg,OP.view),color:'var(--faint)',width:2.25,dash:'5 4',name:'Before discussion (Round 1)',label:'Round 1'});
+      addLeg('Before discussion (Round 1)','var(--faint)','dash');
+    }
+    agg=average(rows,OP.avg);
+    const nm='After discussion / latest (n='+rows.length+')';
+    series.push({pts:gridPts(agg,OP.view),color:'var(--ink)',width:3,fill:true,name:nm,label:updaters.length?'After':'Pooled'});
+    const s0=document.createElement('span'),l0=document.createElement('span');l0.className='ln';l0.style.borderTopColor='var(--ink)';s0.appendChild(l0);s0.appendChild(document.createTextNode(nm));leg.insertBefore(s0,leg.firstChild);
+  }
+  let ymax=1,yticks=[0,.25,.5,.75,1],yfmt=t=>Math.round(t*100)+'%';
+  if(OP.view==='pdf'){let mx=.002;series.forEach(q=>q.pts.forEach(p=>{if(p[0]<=OP.horizon)mx=Math.max(mx,p[1])}));const st=niceStep(mx*1.1);yticks=[];for(let t=0;t<mx*1.1+st*.5;t+=st)yticks.push(t);ymax=yticks[yticks.length-1];yfmt=t=>+(t*100).toFixed(2)+'%'}
+  drawChart(host,{xmin:Y0,xmax:OP.horizon,ymax,yticks,yfmt,series,aria:'Operator SAR aggregate and individual forecasts',
+    empty:rows.length?'':(SR.loaded?'No SAR forecasts yet':'Loading SAR forecasts…'),
+    snap:x=>OP.view==='cdf'?Math.max(GY0,Math.round(x)):Math.max(GY0,Math.floor(x))+.5,head:x=>OP.view==='cdf'?'before '+x:'during '+Math.floor(x),vfmt:pct});
+  const t=$('opTiles');t.textContent='';
+  const cell=(k,v)=>{const d=document.createElement('div');d.append(el('span','k',k),el('span','v',v));t.appendChild(d)};
+  cell('Participants',String(rows.length));
+  cell('Updated after talk',updaters.length+' / '+rows.length);
+  if(agg&&initAgg){
+    const d=gridQuantileNum(agg,.5)-gridQuantileNum(initAgg,.5);
+    cell('Room median shift',gridQuantile(initAgg,.5)+' → '+gridQuantile(agg,.5)+' ('+fmtShiftShort(d).text+')');
+  }else cell('Room median',agg?gridQuantile(agg,.5):'–');
+  const deltas=updaters.map(u=>u.delta).filter(d=>d!=null&&isFinite(d));
+  const meanAbs=deltas.length?(deltas.reduce((s,d)=>s+Math.abs(d),0)/deltas.length).toFixed(1)+' yrs':'–';
+  cell('Avg |shift|',meanAbs);
+  const counts={};updaters.forEach(u=>{if(!u.influencedBy)return;const k=nameKey(u.influencedBy);counts[k]=(counts[k]||{name:u.influencedBy,n:0});counts[k].n++});
+  const top=Object.values(counts).sort((a,b)=>b.n-a.n)[0];
+  cell('Top cited model',top?top.name+' ('+top.n+')':'–');
+  $('opUpdatedAt').textContent=SR.loaded?SR.rows.length+' total rows':'Loading…';
+  $('opShiftEmpty').hidden=updaters.length>0;
+  if(!updaters.length){$('opShiftEmpty').textContent='No post-discussion updates yet.';$('opShiftChart').textContent=''}
+  else renderSarShiftChart($('opShiftChart'),updaters);
+  renderSarNetwork($('opNetChart'),$('opLeaders'),hist);
+  $('opTableH').textContent='All participants ('+hist.length+')';
+  const body=$('opBody');body.textContent='';
+  hist.slice().sort((a,b)=>(b.updated-a.updated)||Math.abs(b.delta||0)-Math.abs(a.delta||0)||a.name.localeCompare(b.name)).forEach(h=>{
+    const tr=document.createElement('tr');
+    const td=(v,c)=>{const e=document.createElement('td');if(c)e.className=c;e.textContent=v;tr.appendChild(e);return e};
+    td(h.name,'nm');
+    const st=document.createElement('td');st.appendChild(el('span','pill'+(h.updated?' up':''),h.updated?'Updated':'Round 1'));tr.appendChild(st);
+    td(h.firstMedStr,'num');td(h.updated?h.latestMedStr:'–','num');
+    const fs=fmtShiftShort(h.delta),sTd=document.createElement('td');sTd.className='num';sTd.appendChild(el('span','delta '+fs.cls,h.updated?fs.text:'–'));tr.appendChild(sTd);
+    td(h.influencedBy||'–','nm');td(h.note||'–','nm');
+    body.appendChild(tr);
+  });
+}
+wireSeg($('opView'),v=>{OP.view=v;renderOperator()});wireSeg($('opAvg'),v=>{OP.avg=v;renderOperator()});wireSeg($('opHor'),v=>{OP.horizon=+v;renderOperator()});
+$('opShowAll').addEventListener('change',e=>{OP.showAll=e.target.checked;renderOperator()});
+$('opShowInit').addEventListener('change',e=>{OP.showInit=e.target.checked;renderOperator()});
+setSeg($('opView'),OP.view);setSeg($('opAvg'),OP.avg);setSeg($('opHor'),OP.horizon);
+$('opTrigger').addEventListener('click',()=>{if(location.hash==='#operator')location.hash=OP.prevHash||'#sar';else{OP.prevHash=location.hash||'#sar';location.hash='#operator'}});
+$('opClose').addEventListener('click',()=>{location.hash=OP.prevHash||'#sar'});
+$('opRefresh').addEventListener('click',async()=>{$('opRefresh').disabled=true;$('opRefresh').textContent='Refreshing…';await bootS();renderOperator();$('opRefresh').disabled=false;$('opRefresh').textContent='Refresh from sheet'});
+
 /* ---------- routing + start ---------- */
 function syncHeader(v){
-  const isSar=v==='S'||(v==='R'&&R.topic==='sar');
-  $('pageKick').textContent=v==='C'?'China and AI':isSar?'SAR timelines · AI 2027':'TAI timelines';
-  $('pageH').textContent=v==='C'?'What do you expect?':isSar?'When will a Superhuman AI Researcher arrive?':'When will transformative AI arrive?';
-  $('pageSub').hidden=v==='C';
-  if(v!=='C')$('pageSubT').textContent=isSar?'SAR = an AI system that can do the best human AI researcher\'s job on all cognitive AI research tasks, faster, and cheaply enough to run lots of copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
+  const isSar=v==='S'||v==='Op'||(v==='R'&&R.topic==='sar');
+  $('pageKick').textContent=v==='Op'?'Operator dashboard · SAR':v==='C'?'China and AI':isSar?'SAR timelines · AI 2027':'TAI timelines';
+  $('pageH').textContent=v==='Op'?'SAR discussion overview':v==='C'?'What do you expect?':isSar?'When will a Superhuman AI Researcher arrive?':'When will transformative AI arrive?';
+  $('pageSub').hidden=v==='C'||v==='Op';
+  if(v!=='C'&&v!=='Op')$('pageSubT').textContent=isSar?'SAR = an AI system that can do the best human AI researcher\'s job on all cognitive AI research tasks, faster, and cheaply enough to run lots of copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
   $('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F'&&v!=='S';
   if(v==='F'||(v==='R'&&R.topic==='tai'))$('def'+(v==='R'?'R':'F')).appendChild($('pageDef'));
   if(v==='S'||(v==='R'&&R.topic==='sar'))$(v==='R'?'defRSar':'defS').appendChild($('sarDef'));
@@ -1419,17 +1534,17 @@ function maybeAutoTour(v){
 function route(){
   const h=location.hash;
   if(h==='#results-sar')R.topic='sar';
-  const v=(h==='#results'||h==='#results-sar')?'R':h==='#china'?'C':h==='#sar'?'S':'F';
-  ['F','S','C','R'].forEach(k=>{$('view'+k).hidden=k!==v;k===v?$('tab'+k).setAttribute('aria-current','page'):$('tab'+k).removeAttribute('aria-current')});
+  const v=h==='#operator'?'Op':(h==='#results'||h==='#results-sar')?'R':h==='#china'?'C':h==='#sar'?'S':'F';
+  ['F','S','C','R','Op'].forEach(k=>{$('view'+k).hidden=k!==v;if($('tab'+k))k===v?$('tab'+k).setAttribute('aria-current','page'):$('tab'+k).removeAttribute('aria-current')});
   if(v==='R'){setSeg($('rTopic'),R.topic);$('rTaiWrap').hidden=R.topic!=='tai';$('rSarWrap').hidden=R.topic!=='sar'}
   syncHeader(v);
   tourOff();dock();
-  v==='R'?(R.topic==='sar'?renderSarResults():renderResults()):v==='C'?renderC():v==='S'?renderSarEditor():renderEditor();
+  v==='Op'?renderOperator():v==='R'?(R.topic==='sar'?renderSarResults():renderResults()):v==='C'?renderC():v==='S'?renderSarEditor():renderEditor();
   maybeAutoTour(v);
 }
 window.addEventListener('hashchange',route);
 // The questionnaire lays itself out in percent, so it does not need a redraw on resize (a redraw would also drop the focus when a phone keyboard opens).
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('viewR').hidden)R.topic==='sar'?renderSarResults():renderResults();else if(!$('viewS').hidden)renderSarEditor();else if(!$('viewF').hidden)renderEditor()},80)});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('viewOp').hidden)renderOperator();else if(!$('viewR').hidden)R.topic==='sar'?renderSarResults():renderResults();else if(!$('viewS').hidden)renderSarEditor();else if(!$('viewF').hidden)renderEditor()},80)});
 function start(){setMode(S.mode||'points');setSarMode(SAR.mode||'points');route();boot();bootS();bootC();}
 start();
 </script>
