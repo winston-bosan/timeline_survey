@@ -632,7 +632,7 @@ function renderEditor(){
 function syncPointInputs(){document.querySelectorAll('#pointRows .pt').forEach((r,i)=>{const q=S.points[i];if(!q)return;const p=r.querySelector('.p'),y=r.querySelector('.y');if(document.activeElement!==p)p.value=q.p??'';if(document.activeElement!==y)y.value=q.year??''})}
 function buildPoints(){const host=$('pointRows');host.textContent='';
   S.points.forEach((q,i)=>{const r=document.createElement('div');r.className='pt';
-    r.innerHTML=`<input class="p" id="pp${i}" type="number" min="1" max="99" step="1" aria-label="Probability in percent"><span class="t">% chance <span class="xl">of TAI </span>before</span><input class="y" id="py${i}" type="number" min="${GY0}" max="2500" step="any" placeholder="e.g. ${Y0+4+i*10}" aria-label="Year"><button class="x" type="button" aria-label="Remove point" ${S.points.length<=2?'hidden':''}>×</button>`;
+    r.innerHTML=`<input class="p" id="pp${i}" type="number" min="1" max="99" step="1" aria-label="Probability in percent"><span class="t">% chance <span class="xl">of TAI </span>before</span><input class="y" id="py${i}" type="number" min="${GY0}" max="2500" step="any" placeholder="e.g. ${['1234','2345','3456','4567'][i]||'YYYY'}" aria-label="Year"><button class="x" type="button" aria-label="Remove point" ${S.points.length<=2?'hidden':''}>×</button>`;
     const p=r.querySelector('.p'),y=r.querySelector('.y');p.value=q.p??'';y.value=q.year??'';
     p.addEventListener('input',()=>{q.p=p.value===''?null:+p.value;renderEditor();persist()});
     y.addEventListener('input',()=>{q.year=y.value===''?null:+y.value;renderEditor();persist()});
@@ -1018,7 +1018,7 @@ function renderSarEditor(){
 function syncSarPointInputs(){document.querySelectorAll('#sPointRows .pt').forEach((r,i)=>{const q=SAR.points[i];if(!q)return;const p=r.querySelector('.p'),y=r.querySelector('.y');if(document.activeElement!==p)p.value=q.p??'';if(document.activeElement!==y)y.value=q.year??''})}
 function buildSarPoints(){const host=$('sPointRows');host.textContent='';
   SAR.points.forEach((q,i)=>{const r=document.createElement('div');r.className='pt';
-    r.innerHTML=`<input class="p" id="spp${i}" type="number" min="1" max="99" step="1" aria-label="Probability in percent"><span class="t">% chance <span class="xl">of SAR </span>before</span><input class="y" id="spy${i}" type="number" min="${GY0}" max="2500" step="any" placeholder="e.g. ${Y0+2+i*5}" aria-label="Year"><button class="x" type="button" aria-label="Remove point" ${SAR.points.length<=2?'hidden':''}>×</button>`;
+    r.innerHTML=`<input class="p" id="spp${i}" type="number" min="1" max="99" step="1" aria-label="Probability in percent"><span class="t">% chance <span class="xl">of SAR </span>before</span><input class="y" id="spy${i}" type="number" min="${GY0}" max="2500" step="any" placeholder="e.g. ${['1234','2345','3456','4567'][i]||'YYYY'}" aria-label="Year"><button class="x" type="button" aria-label="Remove point" ${SAR.points.length<=2?'hidden':''}>×</button>`;
     const p=r.querySelector('.p'),y=r.querySelector('.y');p.value=q.p??'';y.value=q.year??'';
     p.addEventListener('input',()=>{q.p=p.value===''?null:+p.value;renderSarEditor();persistSar()});
     y.addEventListener('input',()=>{q.year=y.value===''?null:+y.value;renderSarEditor();persistSar()});
