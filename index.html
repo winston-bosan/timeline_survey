@@ -74,7 +74,7 @@ details.panel>summary::before{content:"";width:7px;height:7px;border-right:2px s
 details.panel[open]>summary::before{transform:rotate(45deg)}
 details.panel[open]>summary{margin-bottom:12px}
 /* resolution criteria: a different gray and a left rule, so that the exact question stands out */
-#pageDef,.card details.panel{background:var(--crit);border-left:3px solid var(--faint)}
+#pageDef,#sarDef,.card details.panel{background:var(--crit);border-left:3px solid var(--faint)}
 .pbody{display:flex;flex-direction:column;gap:8px;max-width:72ch}
 .pbody .sub{font-size:13px;font-weight:600;color:var(--muted);margin-top:6px}
 
@@ -118,7 +118,7 @@ details.i[open] summary{margin-bottom:4px}
 
 /* points */
 .pts{display:flex;flex-direction:column;gap:8px}
-#pointRows{display:flex;flex-direction:column;gap:8px}
+#pointRows,#sPointRows{display:flex;flex-direction:column;gap:8px}
 .pt{display:flex;gap:8px;align-items:center}
 .pt input.p{width:64px;text-align:right}.pt input.y{width:112px}
 .x{border:0;background:none;color:var(--faint);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:4px}
@@ -144,7 +144,7 @@ details.i[open] summary{margin-bottom:4px}
 .sw{display:inline-block;width:14px;height:3px;border-radius:2px;flex:none}
 
 /* sliders (distribution input); they line up with the chart's x axis */
-#sliders{display:flex;flex-direction:column;gap:6px}
+#sliders,#sSliders{display:flex;flex-direction:column;gap:6px}
 .comp{display:flex;flex-direction:column;gap:2px}
 .track{position:relative;height:30px;touch-action:none}
 .track::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;border-radius:1px;background:var(--line2)}
@@ -226,6 +226,36 @@ body.docked{padding-bottom:84px}
 .coach .btn.link{background:none;color:var(--bg);font-weight:400;padding:0}
 .tourOn{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px;scroll-margin:72px 0 170px}
 
+/* SAR post-discussion update & influence visualizations */
+.updateBox{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:8px;background:var(--sunk);border:1px solid var(--line2);width:100%}
+.updateBox .ubHead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;font-weight:600}
+.updateBox .form{width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line2);background:var(--surface);border-radius:14px;padding:3px 10px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.3}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.shiftPill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--ink);font-size:14px;font-weight:500;width:max-content;max-width:100%}
+.delta{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.delta.early{color:var(--o1)}
+.delta.late{color:var(--o2)}
+.delta.flat{color:var(--muted)}
+.vizGrid{display:grid;grid-template-columns:1fr;gap:18px}
+.vizBlock{display:flex;flex-direction:column;gap:8px;min-width:0}
+.vizBlock h3{font-size:15px;font-weight:600}
+.vizSvg{width:100%;overflow-x:auto}
+.vizSvg svg{display:block;max-width:100%;overflow:visible}
+.vizSvg .lbl{fill:var(--ink);font:500 13px var(--font)}
+.vizSvg .sub{fill:var(--muted);font:12px var(--font)}
+.vizSvg .nodeLab{fill:var(--ink);font:600 12px var(--font);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.vizSvg .edge{fill:none;stroke-linecap:round;transition:opacity .15s}
+.vizSvg .nd{cursor:pointer;transition:opacity .15s}
+.leaders{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.leader{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--sunk);font-size:14px}
+.leader b{font-weight:600}
+.leader .cnt{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.leader .who{font-size:13px;color:var(--muted);flex:1 1 100%}
+.rTopicBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
 @media (max-width:560px){
   .xl{display:none}
   .tabs{gap:20px}
@@ -239,14 +269,14 @@ body.docked{padding-bottom:84px}
 </head>
 <body>
 <header class="top">
-  <nav class="tabs" aria-label="Views"><a href="#forecast" id="tabF">Your forecast</a><a href="#china" id="tabC">China<span class="xl"> questions</span></a><a href="#results" id="tabR">Everyone<span class="xl">'s forecasts</span><span class="badge" id="nCount"></span></a></nav>
+  <nav class="tabs" aria-label="Views"><a href="#forecast" id="tabF">TAI<span class="xl"> forecast</span></a><a href="#sar" id="tabS">SAR<span class="xl"> forecast</span></a><a href="#china" id="tabC">China<span class="xl"> questions</span></a><a href="#results" id="tabR">Everyone<span class="xl">'s forecasts</span><span class="badge" id="nCount"></span></a></nav>
 </header>
 <main class="wrap">
   <header class="qhead">
     <div>
       <p class="kick" id="pageKick">TAI timelines</p>
       <h1 id="pageH">When will transformative AI arrive?</h1>
-      <p class="def" id="pageSub">TAI = AI capable of performing 98% of current (2026) remote jobs. <button class="btn link help" id="tourBtn" type="button">Show the walkthrough</button></p>
+      <p class="def" id="pageSub"><span id="pageSubT">TAI = AI capable of performing 98% of current (2026) remote jobs.</span> <button class="btn link help" id="tourBtn" type="button">Show the walkthrough</button></p>
     </div>
     <div class="hero" id="hero" hidden><span class="v" id="heroV">–</span><span class="k">community median year</span><span class="k" id="heroN"></span></div>
   </header>
@@ -301,6 +331,68 @@ body.docked{padding-bottom:84px}
     </div>
   </section>
 
+  <section id="viewS" hidden>
+    <div class="panel">
+      <h2 class="ph" id="sPanelH">Make a prediction</h2>
+      <div class="step" id="sSt1">
+        <div class="sh"><h3><span class="n">1</span>Enter your forecast</h3>
+          <div class="seg" id="sMode" role="group" aria-label="Input type"><button type="button" data-v="points">By year</button><button type="button" data-v="dist">Distribution</button></div>
+        </div>
+        <p class="hint" id="sSt1Hint"></p>
+        <div class="pts" id="sPointsPanel" hidden>
+          <div id="sPointRows"></div>
+          <div><button class="btn sm" id="sAddPoint" type="button">+ Add point</button></div>
+        </div>
+        <div class="figure">
+          <div class="bar">
+            <div class="seg" id="sView" role="group" aria-label="Curve type"><button type="button" data-v="cdf">Cumulative</button><button type="button" data-v="pdf">Density</button></div>
+            <div><span class="lbl">Show until</span><div class="seg" id="sHor" role="group" aria-label="Chart horizon"><button type="button" data-v="2035">2035</button><button type="button" data-v="2050">2050</button><button type="button" data-v="2100">2100</button></div></div>
+          </div>
+          <div class="chart" id="sChart"><div class="plot"></div><div class="guide"></div><div class="tip"></div></div>
+          <div id="sSliders"></div>
+        </div>
+        <div id="sDistPanel" hidden><button class="btn sm" id="sAddComp" type="button">+ Add component</button></div>
+        <p class="note" id="sFitNote"></p>
+        <div class="shiftPill" id="sShiftBanner" hidden></div>
+        <div class="stats" id="sReadout"></div>
+        <details class="i" id="sInfo"><summary>How the curve is made</summary><div id="sInfoT"></div></details>
+      </div>
+      <div class="step" id="sSt2">
+        <div class="sh"><h3 id="sSt2H"><span class="n">2</span>Submit</h3>
+          <label class="lbl"><input type="checkbox" id="sIsUpdate"> Post-discussion update</label>
+        </div>
+        <form class="form" id="sForm">
+          <label>Name<input type="text" id="sName" maxlength="80" required autocomplete="name"></label>
+          <label>Organization (optional)<input type="text" id="sOrg" maxlength="80" list="orgList" autocomplete="organization"></label>
+          <label>Years of relevant experience<input type="number" id="sYears" min="0" max="70" step="1" value="0"></label>
+          <div class="updateBox" id="sUpdateBox" hidden>
+            <div class="ubHead"><span>After the discussion: whose model changed your view the most?</span></div>
+            <div class="form">
+              <label>Most influential model / person<input type="text" id="sInfluenced" list="sarPeerList" maxlength="80" placeholder="Pick a participant below or type a name"><datalist id="sarPeerList"></datalist></label>
+              <label>What shifted your view? (optional)<input type="text" id="sNote" maxlength="240" placeholder="e.g. compute scaling bottleneck, research taste, timelines argument"></label>
+            </div>
+            <div class="chips" id="sPeerChips"></div>
+          </div>
+          <button class="btn primary" id="sSubmitBtn" type="submit">Submit SAR forecast</button>
+        </form>
+        <p class="note" id="sSubWhy"></p>
+        <p class="note" id="sNameHint" hidden></p>
+        <p class="note" id="sStatus">Visible to everyone who can open this page.</p>
+      </div>
+    </div>
+    <div id="defS">
+      <details class="panel" id="sarDef" open><summary>Resolution criteria (AI 2027 SAR)</summary>
+        <div class="pbody">
+          <p><strong>Superhuman AI Researcher (SAR)</strong> = an AI system that can do the job of the best human AI researcher—including research taste, experiment selection, prioritization, and implementation—<strong>30× faster</strong>, while running <strong>30× as many parallel copies</strong> as the company's human researchers (using ~5% of the company's compute).</p>
+          <p class="sub">Fine print</p>
+          <p>Adapted from the <em>AI 2027</em> takeoff framework. Unlike a Superhuman Coder (SC), which automates coding and experiment execution, SAR has enough research taste and breadth of expertise across sub-domains that a frontier AI lab could replace its human research staff with autonomous AI swarms.</p>
+          <p class="sub">Two-round discussion</p>
+          <p>Submit your initial forecast first. After the group discussion, return to this tab under the same name to adjust your curve (your Round 1 curve stays visible as a dashed reference) and tag whose model changed your view the most.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <section id="viewC" hidden>
     <nav class="steps" id="cSteps" aria-label="Questions"></nav>
     <div class="card" id="cCard"></div>
@@ -317,30 +409,79 @@ body.docked{padding-bottom:84px}
   </section>
 
   <section id="viewR" hidden>
-    <div class="panel">
-      <div class="stats" id="rTiles"></div>
-      <div class="bar">
-        <div>
-          <div class="seg" id="rView" role="group" aria-label="Curve type"><button type="button" data-v="cdf">Cumulative</button><button type="button" data-v="pdf">Annual</button></div>
-          <div class="seg" id="rAvg" role="group" aria-label="Averaging method"><button type="button" data-v="geo">Geo mean of odds</button><button type="button" data-v="arith">Arithmetic mean</button></div>
-        </div>
-        <div><span class="lbl">Show until</span><div class="seg" id="rHor" role="group" aria-label="Chart horizon"><button type="button" data-v="2040">2040</button><button type="button" data-v="2060">2060</button><button type="button" data-v="2100">2100</button></div></div>
-      </div>
-      <label class="lbl" id="oldWrap" hidden><input type="checkbox" id="incOld" checked> Include forecasts made under the earlier 99% definition</label>
-      <div class="legend" id="rLegend"></div>
-      <div class="chart" id="rChart"><div class="plot"></div><div class="guide"></div><div class="tip"></div></div>
-      <p class="note" id="rNote"></p>
-      <details class="i"><summary>How the pooled line is made</summary><div id="rInfoT"></div></details>
+    <div class="rTopicBar">
+      <div class="seg" id="rTopic" role="group" aria-label="Forecast topic"><button type="button" data-v="tai">TAI (remote jobs)</button><button type="button" data-v="sar">SAR (AI 2027)</button></div>
     </div>
-    <div id="defR"></div>
-    <details class="panel" id="orgs"><summary>Organizations</summary>
-      <p class="note">Tick an organization to draw the pooled line of its forecasters. Up to four at a time.</p>
-      <div class="tblw"><table><thead><tr><th>Show</th><th>Organization</th><th class="num">Forecasters</th><th class="num">Median</th></tr></thead><tbody id="oBody"></tbody></table></div>
-    </details>
-    <details class="panel" id="indiv"><summary>Individual forecasts</summary>
-      <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th>Organization</th><th class="num">Exp. (yrs)</th><th class="num">TAI def.</th><th class="num">Updated</th><th class="num">10%</th><th class="num">Median</th><th class="num">90%</th></tr></thead><tbody id="rBody"></tbody></table></div>
-    </details>
-    <details class="panel" id="chinaR"><summary>China questions</summary><div class="tblw" id="rChina"></div></details>
+    <div id="rTaiWrap" style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <div class="stats" id="rTiles"></div>
+        <div class="bar">
+          <div>
+            <div class="seg" id="rView" role="group" aria-label="Curve type"><button type="button" data-v="cdf">Cumulative</button><button type="button" data-v="pdf">Annual</button></div>
+            <div class="seg" id="rAvg" role="group" aria-label="Averaging method"><button type="button" data-v="geo">Geo mean of odds</button><button type="button" data-v="arith">Arithmetic mean</button></div>
+          </div>
+          <div><span class="lbl">Show until</span><div class="seg" id="rHor" role="group" aria-label="Chart horizon"><button type="button" data-v="2040">2040</button><button type="button" data-v="2060">2060</button><button type="button" data-v="2100">2100</button></div></div>
+        </div>
+        <label class="lbl" id="oldWrap" hidden><input type="checkbox" id="incOld" checked> Include forecasts made under the earlier 99% definition</label>
+        <div class="legend" id="rLegend"></div>
+        <div class="chart" id="rChart"><div class="plot"></div><div class="guide"></div><div class="tip"></div></div>
+        <p class="note" id="rNote"></p>
+        <details class="i"><summary>How the pooled line is made</summary><div id="rInfoT"></div></details>
+      </div>
+      <div id="defR"></div>
+      <details class="panel" id="orgs"><summary>Organizations</summary>
+        <p class="note">Tick an organization to draw the pooled line of its forecasters. Up to four at a time.</p>
+        <div class="tblw"><table><thead><tr><th>Show</th><th>Organization</th><th class="num">Forecasters</th><th class="num">Median</th></tr></thead><tbody id="oBody"></tbody></table></div>
+      </details>
+      <details class="panel" id="indiv"><summary>Individual forecasts</summary>
+        <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th>Organization</th><th class="num">Exp. (yrs)</th><th class="num">TAI def.</th><th class="num">Updated</th><th class="num">10%</th><th class="num">Median</th><th class="num">90%</th></tr></thead><tbody id="rBody"></tbody></table></div>
+      </details>
+      <details class="panel" id="chinaR"><summary>China questions</summary><div class="tblw" id="rChina"></div></details>
+    </div>
+
+    <div id="rSarWrap" hidden style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <div class="stats" id="srTiles"></div>
+        <div class="bar">
+          <div>
+            <div class="seg" id="srView" role="group" aria-label="Curve type"><button type="button" data-v="cdf">Cumulative</button><button type="button" data-v="pdf">Annual</button></div>
+            <div class="seg" id="srAvg" role="group" aria-label="Averaging method"><button type="button" data-v="geo">Geo mean of odds</button><button type="button" data-v="arith">Arithmetic mean</button></div>
+          </div>
+          <div><span class="lbl">Show until</span><div class="seg" id="srHor" role="group" aria-label="Chart horizon"><button type="button" data-v="2035">2035</button><button type="button" data-v="2050">2050</button><button type="button" data-v="2100">2100</button></div></div>
+        </div>
+        <label class="lbl" id="srInitWrap" hidden><input type="checkbox" id="srShowInit" checked> Show before-discussion (Round 1) pooled curve</label>
+        <div class="legend" id="srLegend"></div>
+        <div class="chart" id="srChart"><div class="plot"></div><div class="guide"></div><div class="tip"></div></div>
+        <p class="note" id="srNote"></p>
+        <details class="i"><summary>How the pooled line is made</summary><div id="srInfoT"></div></details>
+      </div>
+
+      <div class="panel" id="srVizPanel">
+        <h2 class="ph">Discussion shifts &amp; who changed minds</h2>
+        <p class="note" id="srVizEmpty" hidden></p>
+        <div class="vizGrid" id="srVizBody">
+          <div class="vizBlock">
+            <h3>How medians shifted (Round 1 → Updated)</h3>
+            <div class="vizSvg" id="srShiftChart"></div>
+          </div>
+          <div class="vizBlock">
+            <h3>Influence network (whose model moved whom)</h3>
+            <p class="note">Arrows point from the cited model to the forecaster who updated. Hover or click a node to highlight. Orange = pulled earlier, green = pushed later.</p>
+            <div class="vizSvg" id="srNetChart"></div>
+            <div class="leaders" id="srLeaders"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="defRSar"></div>
+      <details class="panel" id="srOrgs"><summary>Organizations</summary>
+        <p class="note">Tick an organization to draw the pooled line of its SAR forecasters. Up to four at a time.</p>
+        <div class="tblw"><table><thead><tr><th>Show</th><th>Organization</th><th class="num">Forecasters</th><th class="num">Median</th></tr></thead><tbody id="srOBody"></tbody></table></div>
+      </details>
+      <details class="panel" id="srIndiv"><summary>Individual SAR forecasts</summary>
+        <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th>Organization</th><th class="num">Round 1</th><th class="num">Latest</th><th class="num">Shift</th><th>Most influenced by</th><th>Note</th></tr></thead><tbody id="srBody"></tbody></table></div>
+      </details>
+    </div>
   </section>
 </main>
 
@@ -386,7 +527,7 @@ function quantileOf(cdf,q){let lo=NOW,hi=NOW+3000;if(cdf(hi)<q)return Infinity;f
 
 /* ---------- editor state ---------- */
 const S={mode:null,view:'cdf',horizon:2060,points:[{p:10,year:null},{p:50,year:null}],comps:[],distTouched:false,saved:false};
-const R={view:'cdf',avg:'geo',horizon:2060,rows:[],overlay:{},orgShow:{},loaded:false,incOld:true};
+const R={topic:'tai',view:'cdf',avg:'geo',horizon:2060,rows:[],overlay:{},orgShow:{},loaded:false,incOld:true};
 function defaultComp(){const a=Math.max(NOW+1,Y0+1),span=S.horizon-a;return {lo:a+span*.25,mid:a+span*.5,hi:a+span*.75,w:50}}
 try{const d=JSON.parse(localStorage.getItem('tai-draft')||'null');if(d&&d.S)Object.assign(S,d.S)}catch(e){}
 function persist(){try{localStorage.setItem('tai-draft',JSON.stringify({S}))}catch(e){}}
@@ -456,7 +597,7 @@ function wireChart(host){
   host.addEventListener('pointerleave',hide);
   host.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof Element)||!t.hasAttribute('data-dot'))return;drag=+t.getAttribute('data-dot');hide();e.preventDefault()});
   window.addEventListener('pointermove',e=>{if(drag==null)return;const [px,py]=pos(e),c=host._c;c.onDrag&&c.onDrag(drag,host._inv.x(px),host._inv.y(py))});
-  window.addEventListener('pointerup',()=>{if(drag!=null){drag=null;persist()}});
+  window.addEventListener('pointerup',()=>{if(drag!=null){const c=host._c;drag=null;c&&c.onDragEnd?c.onDragEnd():persist()}});
 }
 
 /* ---------- editor rendering ---------- */
@@ -550,7 +691,7 @@ const apiSet=/^https:\/\/script\.google\.com\//.test(API);
 const myKey=()=>nameKey($('fName').value);
 const parse=v=>{if(Array.isArray(v))return v;try{const j=JSON.parse(v);return Array.isArray(j)?j:null}catch(e){return null}};
 // One sheet row = one submission. Rows are never edited, so the sheet is the full history.
-function rowDoc(r){return {name:r.name,org:r.org,years:r.years===''||r.years==null?null:r.years,definition:r.definition,mode:r.mode,points:parse(r.points)||[],comps:parse(r.comps)||[],y0:Number.isInteger(+r.y0)&&r.y0!==''?+r.y0:null,cdf:parse(r.cdf),updatedAt:String(r.at||'')}}
+function rowDoc(r){return {name:r.name,org:r.org,years:r.years===''||r.years==null?null:r.years,definition:r.definition,mode:r.mode,points:parse(r.points)||[],comps:parse(r.comps)||[],y0:Number.isInteger(+r.y0)&&r.y0!==''?+r.y0:null,cdf:parse(r.cdf),updatedAt:String(r.at||''),round:r.round===''||r.round==null?null:+r.round,influencedBy:String(r.influenced_by||r.influencedBy||'').trim().slice(0,80),note:String(r.note||'').trim().slice(0,240)}}
 const decYear=t=>{const d=new Date(t);if(isNaN(d))return null;const y=d.getFullYear(),a=new Date(y,0,1),b=new Date(y+1,0,1);return y+(d-a)/(b-a)};
 const OLD_DEF=d=>/99%/.test(String(d||''));
 function cleanRow(id,d){if(!d)return null;let cdf=null,y0=GY0;
@@ -559,7 +700,7 @@ function cleanRow(id,d){if(!d)return null;let cdf=null,y0=GY0;
     const B=Math.min(NOW,decYear(d.updatedAt)??NOW),pts=d.points.slice(0,20).map(q=>({p:+q.p/100,x:+q.year})).filter(q=>q.p>0&&q.p<1&&q.x>B+.02).sort((a,b)=>a.x-b.x);
     const f=pts.length>=2?fitMetalog(pts,B):null;if(f)cdf=gridOf(f.cdf)}
   if(!cdf||cdf.length<2)return null;
-  return {id,name:String(d.name||'Anonymous').trim().slice(0,80)||'Anonymous',org:canonOrg(d.org),years:d.years==null?null:clamp(+d.years||0,0,99),y0,cdf,at:String(d.updatedAt||''),old:OLD_DEF(d.definition),raw:d}}
+  return {id,name:String(d.name||'Anonymous').trim().slice(0,80)||'Anonymous',org:canonOrg(d.org),years:d.years==null?null:clamp(+d.years||0,0,99),y0,cdf,at:String(d.updatedAt||''),old:OLD_DEF(d.definition),round:d.round||null,influencedBy:d.influencedBy||'',note:d.note||'',raw:d}}
 const ORGS=['Epoch AI','OpenAI','Anthropic','Google DeepMind','METR','Machine Intelligence Research Institute','AI Futures Project','Redwood Research','Alignment Research Center','FAR.AI','Center for AI Safety','Centre for the Governance of AI','AI Security Institute','Center for Human-Compatible AI','Center for Security and Emerging Technology','Future of Life Institute','Future of Humanity Institute','Centre for the Study of Existential Risk','Leverhulme Centre for the Future of Intelligence','Stanford Institute for Human-Centered Artificial Intelligence','Center for AI and Digital Policy','AI Safety Camp','The Institute for Ethical AI & Machine Learning','All Tech Is Human','Partnership on AI','Responsible AI Institute','Institute for Ethics in Artificial Intelligence - TUM','Ada Lovelace Institute','Fund for Alignment Research','OECD.AI','Apart Research','Cambridge AI Safety Hub',"Centre pour la Sécurité de l'IA",'EleutherAI','AI for Good Foundation','AI Objectives Institute','Center for Applied Rationality','Oxford Martin AI Governance Initiative','Berkeley Existential Risk Initiative','Thinking Machines','Global Catastrophic Risk Institute','Institute for Law & AI','BlueDot Impact','Institute for AI Policy and Strategy','GoodAI','MATS Research','Ought','Cooperative AI Foundation','Conjecture','PauseAI'];
 const ALIAS={'epoch':'Epoch AI','deepmind':'Google DeepMind','gdm':'Google DeepMind','google':'Google DeepMind','miri':'Machine Intelligence Research Institute','model evaluation and threat research':'METR','redwood':'Redwood Research','arc':'Alignment Research Center','far ai':'FAR.AI','far':'FAR.AI','cais':'Center for AI Safety','govai':'Centre for the Governance of AI','aisi':'AI Security Institute','uk aisi':'AI Security Institute','ai safety institute':'AI Security Institute','chai':'Center for Human-Compatible AI','cset':'Center for Security and Emerging Technology','fli':'Future of Life Institute','fhi':'Future of Humanity Institute','cser':'Centre for the Study of Existential Risk','cfi':'Leverhulme Centre for the Future of Intelligence','hai':'Stanford Institute for Human-Centered Artificial Intelligence','stanford hai':'Stanford Institute for Human-Centered Artificial Intelligence','pai':'Partnership on AI','far.ai':'FAR.AI','cesia':"Centre pour la Sécurité de l'IA",'cfar':'Center for Applied Rationality','beri':'Berkeley Existential Risk Initiative','gcri':'Global Catastrophic Risk Institute','lawai':'Institute for Law & AI','bluedot':'BlueDot Impact','iaps':'Institute for AI Policy and Strategy','mats':'MATS Research','ai futures':'AI Futures Project','aifp':'AI Futures Project','open ai':'OpenAI'};
 ORGS.forEach(o=>ALIAS[o.toLowerCase()]=o);
@@ -604,7 +745,7 @@ function renderResults(){
   const t=$('rTiles');t.textContent='';
   const cell=(k,v,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;const a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);t.appendChild(d)};
   cell('10% to 90%',agg?gridQuantile(agg,.1)+'–'+gridQuantile(agg,.9):'–');
-  $('heroV').textContent=agg?gridQuantile(agg,.5):'–';$('heroN').textContent=R.loaded?rows.length+' forecaster'+(rows.length===1?'':'s'):'';
+  if(R.topic==='tai'){$('heroV').textContent=agg?gridQuantile(agg,.5):'–';$('heroN').textContent=R.loaded?rows.length+' forecaster'+(rows.length===1?'':'s'):''}
   [2030,2040,2060].filter(y=>y>GY0).forEach(y=>cell('Before '+y,agg?pct(agg[y-GY0]):'–'));
   const ob=$('oBody');ob.textContent='';$('orgs').querySelector('summary').textContent='Organizations ('+orgs.length+')';
   const used=Object.values(R.orgShow);
@@ -794,17 +935,436 @@ async function bootC(){
   if(apiSet)try{const j=await (await fetch(API+'?tab=answers')).json();C.ok=!!(j.ok&&j.tab==='answers'&&Array.isArray(j.rows));if(C.ok)C.rows=j.rows}catch(e){}
   C.loaded=true;if(!$('viewC').hidden){const a=document.activeElement;if(!(a instanceof Element&&a.closest('#cCard')))renderC();else updateSubmitC()}else if(!$('viewR').hidden)renderResults()}
 
+/* ---------- SAR (AI 2027) forecast + post-discussion updates & influence map ---------- */
+const SAR={mode:null,view:'cdf',horizon:2050,points:[{p:10,year:null},{p:50,year:null}],comps:[],distTouched:false,saved:false,isUpdate:false,userUncheckedUpdate:false,influencedBy:'',note:''};
+const SR={view:'cdf',avg:'geo',horizon:2050,rows:[],overlay:{},orgShow:{},showInit:true,loaded:false,ok:false,msg:''};
+function defaultSarComp(){const a=Math.max(NOW+1,Y0+1),span=SAR.horizon-a;return {lo:a+span*.2,mid:a+span*.45,hi:a+span*.7,w:50}}
+try{const d=JSON.parse(localStorage.getItem('sar-draft')||'null');if(d&&d.SAR)Object.assign(SAR,d.SAR)}catch(e){}
+function persistSar(){try{localStorage.setItem('sar-draft',JSON.stringify({SAR}))}catch(e){}}
+
+function validSarPoints(){return SAR.points.filter(q=>Number.isFinite(q.p)&&q.p>0&&q.p<100&&Number.isFinite(q.year)&&q.year>NOW+.05&&q.year<=2500).map(q=>({p:q.p/100,x:q.year})).sort((a,b)=>a.x-b.x)}
+function sarModel(){
+  if(SAR.mode==='dist'){
+    const fits=SAR.comps.map(fitComp);
+    if(!fits.length||fits.some(f=>!f))return {ok:false,err:'This shape cannot be fitted. Move the handles further apart.'};
+    const W=SAR.comps.reduce((s,c)=>s+c.w,0)||1,ws=SAR.comps.map(c=>c.w/W);
+    return {ok:true,cdf:x=>fits.reduce((s,f,i)=>s+ws[i]*f.cdf(x),0),parts:fits.map((f,i)=>({cdf:f.cdf,w:ws[i]})),
+      info:'Each component is a bell (normal or shifted lognormal). Circles are the 25% and 75% quartiles, the square is the median. Anything before today is cut off and rescaled.'};
+  }
+  const v=validSarPoints();
+  if(v.length<2)return {ok:false,hint:v.length?'Add a second point':'Enter two points'};
+  for(let i=1;i<v.length;i++){if(v[i].x===v[i-1].x)return {ok:false,err:'Two points share the same year. Give each point its own year.'};if(v[i].p<=v[i-1].p)return {ok:false,err:'A later year needs a higher probability than an earlier one.'}}
+  const f=fitMetalog(v);if(!f)return {ok:false,err:'No smooth curve fits these points. Try spacing them out.'};
+  return {ok:true,cdf:f.cdf,info:(f.direct?'These points are too jagged for one smooth metalog curve, so the curve connects them directly.':'The curve is a metalog fitted through your '+v.length+' points, starting today.')+' "Before 2030" means before 1 January 2030. On the cumulative chart you can drag the points.'};
+}
+function gridQuantileNum(g,q){if(!g||!g.length||g[g.length-1]<q)return null;let prevX=NOW,prevV=0;for(let i=0;i<g.length;i++){if(g[i]>=q){return prevX+(GY0+i-prevX)*(q-prevV)/Math.max(1e-9,g[i]-prevV)}prevX=GY0+i;prevV=g[i]}return null}
+function fmtShift(d){if(d==null||!isFinite(d))return {text:'–',cls:'flat'};if(Math.abs(d)<.25)return {text:'0 yrs',cls:'flat'};const v=Math.abs(d)<10?Math.abs(d).toFixed(1).replace(/\.0$/,''):String(Math.round(Math.abs(d)));return d<0?{text:'−'+v+' yrs earlier',cls:'early'}:{text:'+'+v+' yrs later',cls:'late'}}
+function fmtShiftShort(d){if(d==null||!isFinite(d))return {text:'–',cls:'flat'};if(Math.abs(d)<.25)return {text:'0y',cls:'flat'};const v=Math.abs(d)<10?Math.abs(d).toFixed(1).replace(/\.0$/,''):String(Math.round(Math.abs(d)));return d<0?{text:'−'+v+'y',cls:'early'}:{text:'+'+v+'y',cls:'late'}}
+
+function sarHistory(){
+  const by={};
+  SR.rows.slice().sort((a,b)=>a.at<b.at?-1:1).forEach(r=>{const k=nameKey(r.name);if(!k)return;(by[k]=by[k]||[]).push(r)});
+  return Object.values(by).map(list=>{
+    const first=list[0],latest=list[list.length-1];
+    const updated=list.length>1||(latest.round&&latest.round>=2)||!!latest.influencedBy;
+    const fg=average([first],'arith'),lg=average([latest],'arith');
+    const fm=gridQuantileNum(fg,.5),lm=gridQuantileNum(lg,.5);
+    const delta=updated&&fm!=null&&lm!=null?lm-fm:null;
+    const inf=[...list].reverse().map(x=>x.influencedBy).find(Boolean)||'';
+    const note=[...list].reverse().map(x=>x.note).find(Boolean)||'';
+    return {key:nameKey(latest.name),name:latest.name,org:latest.org,first,latest,count:list.length,updated,firstMed:fm,latestMed:lm,firstMedStr:gridQuantile(fg,.5),latestMedStr:gridQuantile(lg,.5),delta,influencedBy:inf,note};
+  });
+}
+function mySarHistory(){const k=nameKey($('sName').value);return k?sarHistory().find(h=>h.key===k)||null:null}
+
+let lastSarModel=null;
+function renderSarEditor(){
+  if(!SAR.mode)return;
+  const m=lastSarModel=sarModel(),host=$('sChart'),xmin=Y0,xmax=SAR.horizon,series=[],dots=[];
+  const hist=mySarHistory();
+  let ymax=1,yticks=[0,.25,.5,.75,1],yfmt=t=>Math.round(t*100)+'%';
+  if(hist){
+    const r1=gridPts(average([hist.first],'arith'),SAR.view);
+    series.push({pts:r1,color:'var(--faint)',width:2,dash:'5 4',name:'Your Round 1',label:m.ok?'Round 1':null});
+  }
+  if(m.ok){
+    const main=curve(m.cdf,xmin,xmax,SAR.view);
+    if(m.parts&&m.parts.length>1)m.parts.forEach(p=>series.push({pts:curve(x=>p.w*p.cdf(x),xmin,xmax,SAR.view),color:'var(--accent)',width:1.2,dash:'4 4'}));
+    series.push({pts:main,color:'var(--accent)',width:2.5,fill:true,name:SAR.view==='cdf'?(hist?'Your updated view':'SAR by then'):'per year',label:hist?'Updated':null});
+  }
+  if(SAR.view==='pdf'&&series.length){let mx=.002;series.forEach(q=>q.pts.forEach(p=>{if(p[0]<=xmax)mx=Math.max(mx,p[1])}));const st=niceStep(mx*1.12);yticks=[];for(let t=0;t<mx*1.12+st*.5;t+=st)yticks.push(t);ymax=yticks[yticks.length-1];yfmt=t=>+(t*100).toFixed(2)+'%'}
+  if(SAR.mode==='points'&&SAR.view==='cdf')SAR.points.forEach((q,i)=>{if(Number.isFinite(q.year)&&q.year>NOW+.05&&q.p>0&&q.p<100)dots.push({i,x:q.year,y:q.p/100})});
+  drawChart(host,{h:240,xmin,xmax,ymax,yticks,yfmt,series,dots,aria:'Your SAR forecast curve',empty:m.ok?'':(m.hint||''),
+    snap:x=>SAR.view==='cdf'?Math.round(x):Math.floor(x)+.5,head:x=>SAR.view==='cdf'?'before '+x:'during '+Math.floor(x),vfmt:pct,
+    onDrag(i,x,y){const q=SAR.points[i];q.year=clamp(Math.round(x),GY0,SAR.horizon);q.p=clamp(Math.round(y*100),1,99);syncSarPointInputs();renderSarEditor()},
+    onDragEnd(){persistSar()}});
+  const note=$('sFitNote');note.className='note'+(m.err?' err':'');note.textContent=m.err||(SAR.mode==='dist'&&!SAR.distTouched?'Move a handle to make it yours.':'');
+  $('sInfoT').textContent=m.info||(SAR.mode==='points'?'Enter at least two points. "Before 2030" means before 1 January 2030.':'');$('sInfo').hidden=!$('sInfoT').textContent;
+  const sb=$('sShiftBanner');
+  if(hist&&m.ok){
+    const nowMed=quantileOf(m.cdf,.5),r1Med=hist.firstMed;
+    const d=r1Med!=null&&isFinite(nowMed)&&nowMed<2300?nowMed-r1Med:null,fs=fmtShift(d);
+    sb.hidden=false;sb.textContent='';
+    sb.append(document.createTextNode('Round 1 median: '+hist.firstMedStr+' → Now: '+(nowMed>=2300?'after 2300':Math.floor(nowMed+1e-6))+' '),el('span','delta '+fs.cls,'('+fs.text+')'));
+  }else sb.hidden=true;
+  const rd=$('sReadout');rd.textContent='';
+  const cell=(k,v,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;const a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;d.appendChild(a);d.appendChild(b);rd.appendChild(d)};
+  const qy=q=>{if(!m.ok)return '–';const x=quantileOf(m.cdf,q);return x>=2300?'after 2300':String(Math.floor(x+1e-6))};
+  cell('Median year',qy(.5),'med');cell('10% to 90%',m.ok?qy(.1)+'–'+qy(.9):'–');
+  [2028,2030,2035,2040].filter(y=>y>Y0).slice(0,3).forEach(y=>cell('Before '+y,m.ok?pct(m.cdf(y)):'–'));
+  updateSarSliders();updateSarSubmit();dock();
+  if(!$('viewR').hidden&&R.topic==='sar')renderSarResults();
+}
+function syncSarPointInputs(){document.querySelectorAll('#sPointRows .pt').forEach((r,i)=>{const q=SAR.points[i];if(!q)return;const p=r.querySelector('.p'),y=r.querySelector('.y');if(document.activeElement!==p)p.value=q.p??'';if(document.activeElement!==y)y.value=q.year??''})}
+function buildSarPoints(){const host=$('sPointRows');host.textContent='';
+  SAR.points.forEach((q,i)=>{const r=document.createElement('div');r.className='pt';
+    r.innerHTML=`<input class="p" id="spp${i}" type="number" min="1" max="99" step="1" aria-label="Probability in percent"><span class="t">% chance <span class="xl">of SAR </span>before</span><input class="y" id="spy${i}" type="number" min="${GY0}" max="2500" step="any" placeholder="e.g. ${Y0+2+i*5}" aria-label="Year"><button class="x" type="button" aria-label="Remove point" ${SAR.points.length<=2?'hidden':''}>×</button>`;
+    const p=r.querySelector('.p'),y=r.querySelector('.y');p.value=q.p??'';y.value=q.year??'';
+    p.addEventListener('input',()=>{q.p=p.value===''?null:+p.value;renderSarEditor();persistSar()});
+    y.addEventListener('input',()=>{q.year=y.value===''?null:+y.value;renderSarEditor();persistSar()});
+    r.querySelector('.x').addEventListener('click',()=>{SAR.points.splice(i,1);buildSarPoints();renderSarEditor();persistSar()});
+    host.appendChild(r)})}
+function sXAt(track,clientX){const r=track.getBoundingClientRect();return Y0+(clientX-r.left)/r.width*(SAR.horizon-Y0)}
+function buildSarSliders(){const host=$('sSliders');host.textContent='';host.style.padding=`0 ${MG.r}px 0 ${MG.l}px`;
+  if(SAR.mode!=='dist')return;
+  SAR.comps.forEach((c,i)=>{const w=document.createElement('div');w.className='comp';
+    w.innerHTML=`<div class="track"><div class="range"></div><button type="button" class="handle" data-k="lo" role="slider" aria-label="25% quartile"></button><button type="button" class="handle mid" data-k="mid" role="slider" aria-label="Median"></button><button type="button" class="handle" data-k="hi" role="slider" aria-label="75% quartile"></button></div>
+      <div class="compMeta"><span>25% <span class="q" data-q="lo"></span></span><span>median <span class="q" data-q="mid"></span></span><span>75% <span class="q" data-q="hi"></span></span>
+      ${SAR.comps.length>1?`<label>weight <input type="range" id="scw${i}" min="1" max="100" value="${c.w}"> <span class="q" data-q="w"></span></label><button class="x" type="button" aria-label="Remove component">×</button>`:''}</div>`;
+    const track=w.querySelector('.track');
+    const move=(k,x)=>{const lim=[NOW+.1,2400],g=.25;x=clamp(x,lim[0],lim[1]);
+      if(k==='mid'){const d=clamp(x-c.mid,lim[0]+g-c.lo,1e9);c.lo+=d;c.mid+=d;c.hi+=d}
+      else if(k==='lo')c.lo=clamp(Math.min(x,c.mid-g),c.mid-RMAX*(c.hi-c.mid),c.mid-(c.hi-c.mid)/RMAX);else c.hi=clamp(Math.max(x,c.mid+g),c.mid+(c.mid-c.lo)/RMAX,c.mid+RMAX*(c.mid-c.lo));
+      if(c.lo<lim[0])c.lo=lim[0];SAR.distTouched=true;renderSarEditor()};
+    w.querySelectorAll('.handle').forEach(h=>{const k=h.dataset.k;
+      h.addEventListener('pointerdown',e=>{e.preventDefault();h.focus();const off=c[k]-sXAt(track,e.clientX);
+        const mv=ev=>move(k,sXAt(track,ev.clientX)+off),up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);persistSar()};
+        window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});
+      h.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();move(k,c[k]+d*(e.shiftKey?2:.25));persistSar()})});
+    const wi=w.querySelector('input[type=range]');if(wi)wi.addEventListener('input',()=>{c.w=+wi.value;SAR.distTouched=true;renderSarEditor();persistSar()});
+    const rm=w.querySelector('.x');if(rm)rm.addEventListener('click',()=>{SAR.comps.splice(i,1);buildSarSliders();renderSarEditor();persistSar()});
+    host.appendChild(w)});
+  updateSarSliders()}
+function updateSarSliders(){if(SAR.mode!=='dist')return;const W=SAR.comps.reduce((s,c)=>s+c.w,0)||1;
+  document.querySelectorAll('#sSliders .comp').forEach((el,i)=>{const c=SAR.comps[i];if(!c)return;const P=x=>clamp((x-Y0)/(SAR.horizon-Y0)*100,0,100);
+    el.querySelectorAll('.handle').forEach(h=>{const v=c[h.dataset.k];h.style.left=P(v)+'%';h.setAttribute('aria-valuenow',v.toFixed(2));h.setAttribute('aria-valuetext',String(Math.floor(v)))});
+    const r=el.querySelector('.range');r.style.left=P(c.lo)+'%';r.style.width=(P(c.hi)-P(c.lo))+'%';
+    const f=fitComp(c),QP={lo:.25,mid:.5,hi:.75};el.querySelectorAll('.q').forEach(q=>{const k=q.dataset.q;q.textContent=k==='w'?Math.round(c.w/W*100)+'%':f?String(Math.floor(quantileOf(f.cdf,QP[k]))):'–'})})}
+function setSarMode(mode){
+  const prev=SAR.mode,m=prev?sarModel():null;
+  if(mode==='dist'&&(!SAR.comps.length||!SAR.distTouched)){
+    if(prev==='points'&&m&&m.ok){SAR.comps=[{lo:quantileOf(m.cdf,.25),mid:quantileOf(m.cdf,.5),hi:quantileOf(m.cdf,.75),w:50}];SAR.distTouched=true}
+    else if(!SAR.comps.length)SAR.comps=[defaultSarComp()];
+  }
+  if(mode==='points'&&prev==='dist'&&SAR.distTouched&&m&&m.ok&&validSarPoints().length<2){let last=Y0;SAR.points=[10,50,90].map(p=>{let y=Math.max(last+1,Math.round(quantileOf(m.cdf,p/100)));y=Math.min(y,2500);last=y;return {p,year:y}})}
+  SAR.mode=mode;SAR.view=mode==='dist'?'pdf':'cdf';
+  $('sSt1Hint').textContent=mode==='dist'?'Drag the handles under the chart. The circles are the 25% and 75% quartiles; the square is the median.':'Type a chance and a year in each row (default: % chance before YYYY). Two rows are enough.';
+  $('sPointsPanel').hidden=mode!=='points';$('sDistPanel').hidden=mode!=='dist';
+  setSeg($('sMode'),mode);setSeg($('sView'),SAR.view);setSeg($('sHor'),SAR.horizon);buildSarPoints();buildSarSliders();renderSarEditor();persistSar();
+}
+wireSeg($('sMode'),v=>setSarMode(v));
+$('sAddPoint').addEventListener('click',()=>{const used=SAR.points.map(q=>q.p),next=[10,50,90,25,75,5,95].find(p=>!used.includes(p))??null;SAR.points.push({p:next,year:null});buildSarPoints();renderSarEditor();persistSar();const ys=document.querySelectorAll('#sPointRows .y');ys[ys.length-1].focus()});
+$('sAddComp').addEventListener('click',()=>{SAR.comps.push(defaultSarComp());SAR.distTouched=true;buildSarSliders();renderSarEditor();persistSar()});
+wireSeg($('sView'),v=>{SAR.view=v;renderSarEditor();persistSar()});
+wireSeg($('sHor'),v=>{SAR.horizon=+v;renderSarEditor();persistSar()});
+
+function loadSarForecast(d){
+  if(d.mode==='dist'&&Array.isArray(d.comps)&&d.comps.length){const cs=d.comps.slice(0,8).map(c=>({lo:+c.lo,mid:+c.mid,hi:+c.hi,w:clamp(+c.w||50,1,100)})).filter(c=>c.lo<c.mid&&c.mid<c.hi&&c.lo>NOW);if(cs.length){SAR.comps=cs;SAR.distTouched=true;setSarMode('dist');return true}}
+  if(Array.isArray(d.points)){const ps=d.points.slice(0,12).map(q=>({p:+q.p,year:+q.year})).filter(q=>q.p>0&&q.p<100&&q.year>NOW+.05);if(ps.length>=2){SAR.points=ps;setSarMode('points');return true}}
+  return false}
+function renderSarPeerChips(){
+  const me=nameKey($('sName').value),cur=nameKey($('sInfluenced').value);
+  const peers=sarHistory().map(h=>h.name).filter(n=>nameKey(n)!==me).sort((a,b)=>a.localeCompare(b));
+  const dl=$('sarPeerList');dl.textContent='';
+  peers.concat(['Group discussion (no single person)']).forEach(p=>{const op=document.createElement('option');op.value=p;dl.appendChild(op)});
+  const box=$('sPeerChips');box.textContent='';
+  if(!peers.length){box.appendChild(el('span','note','Other SAR participants will appear here as quick-pick tags once they register.'));return}
+  box.appendChild(el('span','lbl','Quick-tag:'));
+  peers.concat(['Group discussion']).forEach(p=>{
+    const b=el('button','chip',p);b.type='button';b.setAttribute('aria-pressed',String(cur&&nameKey(p)===cur));
+    b.addEventListener('click',()=>{const same=nameKey($('sInfluenced').value)===nameKey(p);$('sInfluenced').value=same?'':p;SAR.influencedBy=$('sInfluenced').value;persistSar();renderSarPeerChips()});
+    box.appendChild(b);
+  });
+}
+function syncSarUpdateUI(){
+  const hist=mySarHistory();
+  if(hist&&!SAR.userUncheckedUpdate)SAR.isUpdate=true;
+  const on=!!SAR.isUpdate;
+  $('sIsUpdate').checked=on;$('sUpdateBox').hidden=!on;
+  $('sPanelH').textContent=on?'Update your SAR prediction (after discussion)':'Make a prediction';
+  $('sSt2H').innerHTML='<span class="n">2</span>'+(on?'Submit updated forecast':'Submit');
+  if(on)renderSarPeerChips();
+}
+function sarNameHint(){
+  const box=$('sNameHint'),hist=mySarHistory();
+  syncSarUpdateUI();
+  box.hidden=!hist;
+  if(hist){
+    box.textContent='"'+hist.name+'" has '+(hist.count>1?hist.count+' SAR forecasts (Round 1 median '+hist.firstMedStr+', latest '+hist.latestMedStr+')':'a Round 1 SAR forecast (median '+hist.firstMedStr+')')+'. Submitting logs a new updated forecast while keeping Round 1 for comparison. ';
+    const b1=el('button','btn link','Load Round 1');b1.type='button';
+    b1.addEventListener('click',()=>{loadSarForecast(hist.first.raw);if(!$('sOrg').value)$('sOrg').value=hist.org});
+    box.appendChild(b1);
+    if(hist.count>1){
+      box.appendChild(document.createTextNode(' · '));
+      const b2=el('button','btn link','Load latest');b2.type='button';
+      b2.addEventListener('click',()=>{loadSarForecast(hist.latest.raw)});
+      box.appendChild(b2);
+    }
+  }
+  renderSarEditor();
+}
+$('sIsUpdate').addEventListener('change',e=>{SAR.isUpdate=e.target.checked;SAR.userUncheckedUpdate=!e.target.checked;persistSar();syncSarUpdateUI();updateSarSubmit()});
+$('sInfluenced').addEventListener('input',()=>{SAR.influencedBy=$('sInfluenced').value;persistSar();renderSarPeerChips()});
+$('sNote').addEventListener('input',()=>{SAR.note=$('sNote').value;persistSar()});
+$('sInfluenced').value=SAR.influencedBy||'';$('sNote').value=SAR.note||'';
+[['sName','fName'],['sOrg','fOrg'],['sYears','fYears']].forEach(([a,b])=>{$(a).value=$(b).value;
+  $(a).addEventListener('input',()=>{$(b).value=$(a).value;$(b).dispatchEvent(new Event('input'));if(a==='sName')sarNameHint()});
+  $(b).addEventListener('input',()=>{$(a).value=$(b).value;if(a==='sName')sarNameHint()})});
+
+let sarBusy=false;
+function sayS(t,err){const s=$('sStatus');s.textContent=t;s.className='note'+(err?' err':'')}
+function updateSarSubmit(){
+  const b=$('sSubmitBtn'),ready=!!(lastSarModel&&lastSarModel.ok)&&!(SAR.mode==='dist'&&!SAR.distTouched),off=!apiSet||(SR.loaded&&!SR.ok);
+  b.textContent=sarBusy?'Saving…':SAR.isUpdate?'Submit updated forecast':SAR.saved?'Update SAR forecast':'Submit SAR forecast';
+  b.disabled=sarBusy||!SR.ok||!ready;$('sSt1').classList.toggle('done',ready);$('sSt2').classList.toggle('done',SAR.saved);
+  $('sSubWhy').textContent=ready?'':'Submit turns on when step 1 is complete: '+(SAR.mode==='dist'?'move a handle.':'enter two points.');
+  if(!sarBusy&&off)sayS('The sheet backend has no "sar" tab yet (see README). Your draft stays in this browser.',true);
+}
+$('sForm').addEventListener('submit',async e=>{e.preventDefault();if(sarBusy||!SR.ok||!lastSarModel||!lastSarModel.ok)return;
+  const name=$('sName').value.trim();if(!name){sayS('Add your name.',true);$('sName').focus();return}
+  const hist=mySarHistory(),round=hist?hist.count+1:(SAR.isUpdate?2:1);
+  const row={tab:'sar',at:new Date().toISOString(),name,org:canonOrg($('sOrg').value),years:clamp(Math.round(+$('sYears').value||0),0,70),
+    definition:'AI 2027 Superhuman AI Researcher (SAR)',mode:SAR.mode,
+    points:SAR.mode==='points'?SAR.points.filter(q=>Number.isFinite(q.year)&&q.year>NOW&&q.p>0&&q.p<100).map(q=>({p:q.p,year:q.year})):[],
+    comps:SAR.mode==='dist'?SAR.comps.map(c=>({lo:+c.lo.toFixed(2),mid:+c.mid.toFixed(2),hi:+c.hi.toFixed(2),w:c.w})):[],
+    y0:GY0,cdf:gridOf(lastSarModel.cdf),round,
+    influenced_by:SAR.isUpdate?$('sInfluenced').value.trim().slice(0,80):'',
+    note:SAR.isUpdate?$('sNote').value.trim().slice(0,240):'',hp:$('fSite').value};
+  sarBusy=true;updateSarSubmit();
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)}),j=await res.json();
+    if(!j.ok)throw new Error(j.error||'refused');
+    SAR.saved=true;SAR.userUncheckedUpdate=false;
+    sayS(round>1?'Updated forecast saved. ':'Round 1 SAR forecast saved. ');
+    const a=el('a',null,'View SAR results & influence map');a.href='#results-sar';$('sStatus').appendChild(a);
+    persistSar();
+    const r=cleanRow('sn'+SR.rows.length,rowDoc(row));if(r){SR.rows.push(r);renderSarResults()}
+    sarNameHint();
+  }catch(err){sayS('Could not save: '+(err&&err.message==='Failed to fetch'?'no connection to the sheet':String(err&&err.message||'unknown error'))+'. Try again.',true)}
+  sarBusy=false;updateSarSubmit()});
+
+async function bootS(){
+  if(apiSet)try{const j=await (await fetch(API+'?tab=sar')).json();
+    SR.ok=!!(j.ok&&j.tab==='sar'&&Array.isArray(j.rows));
+    if(SR.ok)SR.rows=j.rows.map((r,i)=>cleanRow('sr'+i,rowDoc(r))).filter(Boolean)}catch(e){SR.msg='SAR forecasts could not be loaded'}
+  SR.loaded=true;sarNameHint();updateSarSubmit();if(!$('viewR').hidden&&R.topic==='sar')renderSarResults();
+}
+
+/* ---------- SAR results + shift dumbbell + influence network ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderSarShiftChart(host,updaters){
+  host.textContent='';
+  if(!updaters.length){host.appendChild(el('p','note','No post-discussion updates yet.'));return}
+  const items=updaters.filter(u=>u.firstMed!=null&&u.latestMed!=null).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)||a.name.localeCompare(b.name));
+  if(!items.length){host.appendChild(el('p','note','Updated forecasts have medians beyond 2100.'));return}
+  const W=Math.max(320,host.clientWidth||640),narrow=W<520;
+  const ml=narrow?86:128,mr=narrow?108:196,rowH=40,mt=24,mb=26,H=mt+items.length*rowH+mb,pw=Math.max(120,W-ml-mr);
+  const allY=items.flatMap(u=>[u.firstMed,u.latestMed]);
+  let xmin=Math.floor(Math.min(...allY)-1),xmax=Math.ceil(Math.max(...allY)+1);
+  if(xmax-xmin<4){xmin=Math.max(Y0,xmin-2);xmax=xmin+4}
+  const X=x=>ml+(x-xmin)/(xmax-xmin)*pw;
+  const xs=[1,2,5,10,20,25].find(v=>pw*v/(xmax-xmin)>=44)||50;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Round 1 to updated SAR median shifts">`;
+  for(let t=Math.ceil(xmin/xs)*xs;t<=xmax;t+=xs){
+    s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${mt-6}" y2="${H-mb}"/><text class="sub" x="${X(t)}" y="${H-8}" text-anchor="middle">${t}</text>`;
+  }
+  s+=`<text class="sub" x="${ml}" y="12">○ Round 1  →  ● Updated</text>`;
+  items.forEach((u,i)=>{
+    const cy=mt+i*rowH+rowH/2,x1=X(u.firstMed),x2=X(u.latestMed),fs=fmtShiftShort(u.delta);
+    const col=fs.cls==='early'?'var(--o1)':fs.cls==='late'?'var(--o2)':'var(--muted)';
+    const nm=u.name.length>(narrow?11:16)?u.name.slice(0,narrow?10:15)+'…':u.name;
+    s+=`<line x1="${ml}" x2="${ml+pw}" y1="${cy}" y2="${cy}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>`;
+    s+=`<text class="lbl" x="${ml-8}" y="${cy+4}" text-anchor="end">${esc(nm)}</text>`;
+    if(Math.abs(x2-x1)>4){
+      const dir=x2>x1?1:-1,ax=x2-dir*6;
+      s+=`<line x1="${x1}" y1="${cy}" x2="${ax}" y2="${cy}" stroke="${col}" stroke-width="2.5"/>`;
+      s+=`<polygon points="${x2},${cy} ${ax-dir*4},${cy-4.5} ${ax-dir*4},${cy+4.5}" fill="${col}"/>`;
+    }
+    s+=`<circle cx="${x1}" cy="${cy}" r="4.5" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"><title>${esc(u.name)} Round 1: ${u.firstMedStr}</title></circle>`;
+    s+=`<circle cx="${x2}" cy="${cy}" r="5" fill="${col}"><title>${esc(u.name)} Updated: ${u.latestMedStr} (${fs.text})</title></circle>`;
+    const cited=u.influencedBy?' ← '+u.influencedBy:'';
+    const rText=fs.text+(narrow?'':cited);
+    s+=`<text class="sub" x="${ml+pw+10}" y="${cy+(u.note&&!narrow?-1:4)}" fill="${col}" font-weight="600">${esc(fs.text)}<tspan fill="var(--muted)" font-weight="400">${esc(cited.slice(0,narrow?14:24))}</tspan></text>`;
+    if(u.note&&!narrow)s+=`<text class="sub" x="${ml+pw+10}" y="${cy+14}">${esc(u.note.slice(0,30)+(u.note.length>30?'…':''))}</text>`;
+  });
+  host.innerHTML=s+'</svg>';
+}
+
+function renderSarNetwork(host,leadersHost,hist){
+  host.textContent='';leadersHost.textContent='';
+  const edges=[];
+  const nodeMap={};
+  const ensure=name=>{const k=nameKey(name);if(!k)return null;if(!nodeMap[k])nodeMap[k]={key:k,name:name.trim(),inDeg:0,outDeg:0,citedBy:[]};return nodeMap[k]};
+  hist.forEach(h=>{
+    if(!h.updated||!h.influencedBy)return;
+    const src=ensure(h.influencedBy),dst=ensure(h.name);
+    if(!src||!dst||src.key===dst.key)return;
+    src.inDeg++;src.citedBy.push({name:h.name,delta:h.delta,note:h.note});dst.outDeg++;
+    edges.push({from:src.key,to:dst.key,delta:h.delta,note:h.note,fromName:src.name,toName:dst.name});
+  });
+  const nodes=Object.values(nodeMap).sort((a,b)=>b.inDeg-a.inDeg||a.name.localeCompare(b.name));
+  if(!edges.length){
+    host.appendChild(el('p','note','No influence tags yet. When someone updates their SAR forecast and cites whose model moved them, the influence graph appears here.'));
+    return;
+  }
+  const W=Math.max(320,Math.min(760,host.clientWidth||640)),H=Math.max(260,Math.min(420,Math.round(W*.58)));
+  const cx=W/2,cy=H/2,rx=Math.max(90,W/2-92),ry=Math.max(76,H/2-54);
+  const pos={};
+  nodes.forEach((n,i)=>{
+    const ang=-Math.PI/2+(2*Math.PI*i)/Math.max(1,nodes.length);
+    pos[n.key]={x:cx+rx*Math.cos(ang),y:cy+ry*Math.sin(ang),r:8+Math.min(14,n.inDeg*3.5)};
+  });
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Influence network of SAR forecast updates"><defs>
+    <marker id="ar-early" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="var(--o1)"/></marker>
+    <marker id="ar-late" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="var(--o2)"/></marker>
+    <marker id="ar-flat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="var(--muted)"/></marker>
+  </defs>`;
+  edges.forEach((e,i)=>{
+    const a=pos[e.from],b=pos[e.to],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
+    const ux=dx/dist,uy=dy/dist,x1=a.x+ux*(a.r+3),y1=a.y+uy*(a.r+3),x2=b.x-ux*(b.r+5),y2=b.y-uy*(b.r+5);
+    const mx=(x1+x2)/2-uy*Math.min(36,dist*.18),my=(y1+y2)/2+ux*Math.min(36,dist*.18);
+    const fs=fmtShiftShort(e.delta),col=fs.cls==='early'?'var(--o1)':fs.cls==='late'?'var(--o2)':'var(--muted)';
+    s+=`<path class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-width="2" opacity="0.78" marker-end="url(#ar-${fs.cls})"><title>${esc(e.fromName)} → ${esc(e.toName)} (${fs.text})${e.note?': '+esc(e.note):''}</title></path>`;
+  });
+  nodes.forEach(n=>{
+    const p=pos[n.key],top=n.inDeg>0;
+    const lx=p.x+(p.x>=cx?p.r+6:-(p.r+6)),anc=Math.abs(p.x-cx)<18?'middle':p.x>cx?'start':'end';
+    const ly=Math.abs(p.x-cx)<18?(p.y<cy?p.y-p.r-7:p.y+p.r+15):p.y+4;
+    s+=`<g class="nd" data-k="${esc(n.key)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${top?'var(--accent)':'var(--surface)'}" stroke="${top?'var(--accent)':'var(--line2)'}" stroke-width="2"><title>${esc(n.name)}: cited by ${n.inDeg}</title></circle>`;
+    if(n.inDeg>0)s+=`<text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="middle" fill="var(--btn-ink)" font-size="11" font-weight="700" style="pointer-events:none">${n.inDeg}</text>`;
+    s+=`<text class="nodeLab" x="${(Math.abs(p.x-cx)<18?p.x:lx).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}">${esc(n.name)}</text></g>`;
+  });
+  host.innerHTML=s+'</svg>';
+  const svg=host.querySelector('svg');
+  let pinned=null;
+  const focus=k=>{
+    svg.querySelectorAll('.edge').forEach(p=>{const hit=!k||p.dataset.from===k||p.dataset.to===k;p.style.opacity=hit?'.9':'.12'});
+    svg.querySelectorAll('.nd').forEach(g=>{const gk=g.dataset.k;const hit=!k||gk===k||edges.some(e=>(e.from===k&&e.to===gk)||(e.to===k&&e.from===gk));g.style.opacity=hit?'1':'.25'});
+  };
+  svg.querySelectorAll('.nd').forEach(g=>{
+    g.addEventListener('pointerenter',()=>{if(!pinned)focus(g.dataset.k)});
+    g.addEventListener('pointerleave',()=>{if(!pinned)focus(null)});
+    g.addEventListener('click',()=>{pinned=pinned===g.dataset.k?null:g.dataset.k;focus(pinned)});
+  });
+  const topNodes=nodes.filter(n=>n.inDeg>0);
+  if(topNodes.length){
+    leadersHost.appendChild(el('h3',null,'Most influential models'));
+    topNodes.forEach(n=>{
+      const row=el('div','leader'),cnt=el('span','cnt',n.inDeg+' citation'+(n.inDeg===1?'':'s'));
+      const who=el('span','who','Moved: '+n.citedBy.map(c=>c.name+' ('+fmtShiftShort(c.delta).text+')').join(', '));
+      row.append(el('b',null,n.name),cnt,who);
+      leadersHost.appendChild(row);
+    });
+  }
+}
+
+function renderSarResults(){
+  const hist=sarHistory(),rows=hist.map(h=>h.latest),initRows=hist.map(h=>h.first),updaters=hist.filter(h=>h.updated);
+  const host=$('srChart'),series=[],leg=$('srLegend');leg.textContent='';
+  const addLeg=(name,color,cls)=>{const s=document.createElement('span'),l=document.createElement('span');l.className='ln '+(cls||'');l.style.borderTopColor=color;s.appendChild(l);s.appendChild(document.createTextNode(name));leg.appendChild(s)};
+  let agg=null,initAgg=null,orgs=[];
+  $('srInitWrap').hidden=!updaters.length;
+  if(rows.length){
+    const groups={};rows.forEach(r=>{if(!r.org)return;const k=r.org.toLowerCase();(groups[k]=groups[k]||{name:r.org,rows:[]}).rows.push(r)});
+    orgs=Object.entries(groups).map(([k,g])=>({k,name:g.name,rows:g.rows})).sort((a,b)=>b.rows.length-a.rows.length||a.name.localeCompare(b.name));
+    orgs.forEach(g=>{g.slot=SR.orgShow[g.k]||0;g.on=g.slot>0});
+    orgs.filter(g=>g.on).forEach(g=>{const col=`var(--o${g.slot})`,nm=g.name+' (n='+g.rows.length+')';g.avg=average(g.rows,SR.avg);series.push({pts:gridPts(g.avg,SR.view),color:col,width:1.75,name:nm});addLeg(nm,col,'thin')});
+    rows.forEach(r=>{if(SR.overlay[r.id])series.push({pts:gridPts(average([r],'arith'),SR.view),color:'var(--muted)',width:1.25,name:r.name})});
+    if(Object.keys(SR.overlay).some(k=>SR.overlay[k]))addLeg('Selected individuals','var(--muted)','thin');
+    if(updaters.length&&SR.showInit){
+      initAgg=average(initRows,SR.avg);
+      series.push({pts:gridPts(initAgg,SR.view),color:'var(--faint)',width:2,dash:'5 4',name:'Before discussion (Round 1)',label:'Round 1'});
+      addLeg('Before discussion (Round 1)','var(--faint)','dash');
+    }
+    agg=average(rows,SR.avg);const nm='All SAR forecasters (n='+rows.length+')';
+    series.push({pts:gridPts(agg,SR.view),color:'var(--ink)',width:2.75,fill:true,name:nm,label:updaters.length?'After':'Everyone'});
+    const s0=document.createElement('span'),l0=document.createElement('span');l0.className='ln';l0.style.borderTopColor='var(--ink)';s0.appendChild(l0);s0.appendChild(document.createTextNode(nm));leg.insertBefore(s0,leg.firstChild);
+  }
+  const you=lastSarModel&&lastSarModel.ok?gridOf(lastSarModel.cdf):null;
+  if(you){series.push({pts:gridPts(you,SR.view),color:'var(--accent)',width:2.25,dash:'6 4',name:SAR.saved?'You':'You (not submitted)',label:'You'});addLeg(SAR.saved?'You':'You (not submitted)','var(--accent)','dash')}
+  if(series.filter(q=>q.name).length>4)series.forEach(q=>{delete q.label});
+  let ymax=1,yticks=[0,.25,.5,.75,1],yfmt=t=>Math.round(t*100)+'%';
+  if(SR.view==='pdf'){let mx=.002;series.forEach(q=>q.pts.forEach(p=>{if(p[0]<=SR.horizon)mx=Math.max(mx,p[1])}));const st=niceStep(mx*1.1);yticks=[];for(let t=0;t<mx*1.1+st*.5;t+=st)yticks.push(t);ymax=yticks[yticks.length-1];yfmt=t=>+(t*100).toFixed(2)+'%'}
+  drawChart(host,{xmin:Y0,xmax:SR.horizon,ymax,yticks,yfmt,series,aria:'Aggregate SAR forecast chart',
+    empty:series.length?'':(SR.loaded?(SR.ok?'No SAR forecasts yet':'Backend "sar" tab not deployed yet'):SR.msg||'Loading SAR forecasts…'),
+    snap:x=>SR.view==='cdf'?Math.max(GY0,Math.round(x)):Math.max(GY0,Math.floor(x))+.5,head:x=>SR.view==='cdf'?'before '+x:'during '+Math.floor(x),vfmt:pct});
+  $('srNote').textContent=rows.length?'':(SR.loaded?(SR.ok?'':'Deploy the updated apps-script/Code.gs to enable the SAR tab.'):SR.msg||'');
+  $('srInfoT').textContent=(SR.avg==='geo'?'The thick line pools every participant\'s latest SAR forecast with the geometric mean of odds.':'The thick line is the arithmetic mean of every participant\'s latest SAR forecast.')+' The dashed gray line (when updates exist) pools everyone\'s initial Round 1 forecast before discussion.';
+  const t=$('srTiles');t.textContent='';
+  const cell=(k,v)=>{const d=document.createElement('div'),a=el('span','k',k),b=el('span','v',v);d.append(a,b);t.appendChild(d)};
+  cell('10% to 90%',agg?gridQuantile(agg,.1)+'–'+gridQuantile(agg,.9):'–');
+  if(updaters.length&&agg&&initAgg){
+    const d=gridQuantileNum(agg,.5)-gridQuantileNum(initAgg,.5);
+    cell('Room shift',gridQuantile(initAgg,.5)+' → '+gridQuantile(agg,.5)+' ('+fmtShiftShort(d).text+')');
+  }else cell('Updated after talk',updaters.length+' / '+rows.length);
+  [2030,2035,2040].filter(y=>y>GY0).slice(0,2).forEach(y=>cell('Before '+y,agg?pct(agg[y-GY0]):'–'));
+  if(R.topic==='sar'){$('heroV').textContent=agg?gridQuantile(agg,.5):'–';$('heroN').textContent=SR.loaded?rows.length+' SAR forecaster'+(rows.length===1?'':'s')+(updaters.length?' · '+updaters.length+' updated':''):''}
+  const hasViz=updaters.length>0;
+  $('srVizEmpty').hidden=hasViz;$('srVizBody').hidden=!hasViz;
+  if(!hasViz)$('srVizEmpty').textContent='No post-discussion updates yet. After participants update their SAR forecasts and tag whose model changed their view, the shift chart and influence network will appear here.';
+  else{renderSarShiftChart($('srShiftChart'),updaters);renderSarNetwork($('srNetChart'),$('srLeaders'),hist)}
+  const ob=$('srOBody');ob.textContent='';$('srOrgs').querySelector('summary').textContent='Organizations ('+orgs.length+')';
+  const used=Object.values(SR.orgShow);
+  orgs.forEach(g=>{const tr=document.createElement('tr'),c0=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=g.on;cb.disabled=!g.on&&used.length>=4;cb.setAttribute('aria-label','Show '+g.name+' on the SAR chart');
+    cb.addEventListener('change',()=>{if(cb.checked){const f=[1,2,3,4].find(n=>!Object.values(SR.orgShow).includes(n));if(f)SR.orgShow[g.k]=f}else delete SR.orgShow[g.k];renderSarResults()});c0.appendChild(cb);
+    if(g.on){const sw=el('span','sw');sw.style.background=`var(--o${g.slot})`;c0.appendChild(sw)}tr.appendChild(c0);
+    const td=(v,c)=>{const e=document.createElement('td');if(c)e.className=c;e.textContent=v;tr.appendChild(e)};
+    td(g.name,'nm');td(String(g.rows.length),'num');td(gridQuantile(g.avg||average(g.rows,SR.avg),.5),'num');ob.appendChild(tr)});
+  const body=$('srBody');body.textContent='';$('srIndiv').querySelector('summary').textContent='Individual SAR forecasts ('+hist.length+')';
+  hist.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(h=>{const tr=document.createElement('tr'),r=h.latest;
+    const td=(v,c)=>{const e=document.createElement('td');if(c)e.className=c;e.textContent=v;tr.appendChild(e);return e};
+    const c0=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!SR.overlay[r.id];cb.setAttribute('aria-label','Show '+h.name+' on the SAR chart');cb.addEventListener('change',()=>{SR.overlay[r.id]=cb.checked;renderSarResults()});c0.appendChild(cb);tr.appendChild(c0);
+    td(h.name+(myKey()&&h.key===myKey()?' (you)':''),'nm');td(h.org||'–','nm');
+    td(h.firstMedStr,'num');td(h.updated?h.latestMedStr:'–','num');
+    const fs=fmtShiftShort(h.delta),sTd=document.createElement('td');sTd.className='num';sTd.appendChild(el('span','delta '+fs.cls,h.updated?fs.text:'–'));tr.appendChild(sTd);
+    td(h.influencedBy||'–','nm');td(h.note||'–','nm');body.appendChild(tr)});
+}
+wireSeg($('srView'),v=>{SR.view=v;renderSarResults()});wireSeg($('srAvg'),v=>{SR.avg=v;renderSarResults()});wireSeg($('srHor'),v=>{SR.horizon=+v;renderSarResults()});
+$('srShowInit').addEventListener('change',e=>{SR.showInit=e.target.checked;renderSarResults()});
+setSeg($('srView'),SR.view);setSeg($('srAvg'),SR.avg);setSeg($('srHor'),SR.horizon);
+function setResultsTopic(t){
+  R.topic=t==='sar'?'sar':'tai';setSeg($('rTopic'),R.topic);
+  $('rTaiWrap').hidden=R.topic!=='tai';$('rSarWrap').hidden=R.topic!=='sar';
+  if(!$('viewR').hidden)syncHeader('R');
+  R.topic==='sar'?renderSarResults():renderResults();
+}
+wireSeg($('rTopic'),v=>setResultsTopic(v));setSeg($('rTopic'),R.topic);
+
 /* ---------- submit dock ---------- */
 // While step 2 is off screen (and the walkthrough is not running), a small bar at the bottom of the screen
 // shows the state of step 1 and scrolls to the form. So Submit is always one select away.
-let st2Seen=true;
-function dock(){const show=!st2Seen&&!$('viewF').hidden&&$('coach').hidden,ok=!!(lastModel&&lastModel.ok)&&!(S.mode==='dist'&&!S.distTouched);
+let st2Seen=true,sSt2Seen=true;
+function dock(){
+  const onF=!$('viewF').hidden,onS=!$('viewS').hidden;
+  const show=((onF&&!st2Seen)||(onS&&!sSt2Seen))&&$('coach').hidden;
   $('dock').hidden=!show;document.body.classList.toggle('docked',show);if(!show)return;
-  const md=ok?quantileOf(lastModel.cdf,.5):0;
-  $('dockT').textContent=!ok?(S.mode==='dist'?'Step 1: move a handle.':'Step 1: enter two points.'):S.saved?'Saved. Your median year: '+(md>=2300?'after 2300':Math.floor(md+1e-6)):'Your median year: '+(md>=2300?'after 2300':Math.floor(md+1e-6));
-  $('dockBtn').textContent=S.saved?'Update ↓':'Submit ↓'}
-if('IntersectionObserver' in window)new IntersectionObserver(es=>{st2Seen=es[es.length-1].isIntersecting;dock()}).observe($('st2'));
-$('dockBtn').addEventListener('click',()=>{$('st2').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('fName').focus({preventScroll:true})});
+  if(onS){
+    const ok=!!(lastSarModel&&lastSarModel.ok)&&!(SAR.mode==='dist'&&!SAR.distTouched);
+    const md=ok?quantileOf(lastSarModel.cdf,.5):0;
+    $('dockT').textContent=!ok?(SAR.mode==='dist'?'Step 1: move a handle.':'Step 1: enter two points.'):(SAR.isUpdate?'Updated median: ':'Your SAR median: ')+(md>=2300?'after 2300':Math.floor(md+1e-6));
+    $('dockBtn').textContent=SAR.isUpdate||SAR.saved?'Update ↓':'Submit ↓';
+  }else{
+    const ok=!!(lastModel&&lastModel.ok)&&!(S.mode==='dist'&&!S.distTouched);
+    const md=ok?quantileOf(lastModel.cdf,.5):0;
+    $('dockT').textContent=!ok?(S.mode==='dist'?'Step 1: move a handle.':'Step 1: enter two points.'):S.saved?'Saved. Your median year: '+(md>=2300?'after 2300':Math.floor(md+1e-6)):'Your median year: '+(md>=2300?'after 2300':Math.floor(md+1e-6));
+    $('dockBtn').textContent=S.saved?'Update ↓':'Submit ↓';
+  }
+}
+if('IntersectionObserver' in window){
+  new IntersectionObserver(es=>{st2Seen=es[es.length-1].isIntersecting;dock()}).observe($('st2'));
+  new IntersectionObserver(es=>{sSt2Seen=es[es.length-1].isIntersecting;dock()}).observe($('sSt2'));
+}
+$('dockBtn').addEventListener('click',()=>{const onS=!$('viewS').hidden;const tgt=$(onS?'sSt2':'st2');tgt.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$(onS?'sName':'fName').focus({preventScroll:true})});
 
 /* ---------- walkthrough ---------- */
 // Runs one time for a new user. The small button next to the question runs it again.
@@ -828,15 +1388,29 @@ $('tourBtn').addEventListener('click',()=>tour(0));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('coach').hidden)tour(null)});
 
 /* ---------- routing + start ---------- */
-function route(){const v=location.hash==='#results'?'R':location.hash==='#china'?'C':'F';
-  ['F','C','R'].forEach(k=>{$('view'+k).hidden=k!==v;k===v?$('tab'+k).setAttribute('aria-current','page'):$('tab'+k).removeAttribute('aria-current')});
-  $('pageKick').textContent=v==='C'?'China and AI':'TAI timelines';$('pageH').textContent=v==='C'?'What do you expect?':'When will transformative AI arrive?';
-  $('pageSub').hidden=v==='C';$('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F';if(v!=='C')$('def'+v).appendChild($('pageDef'));if(v!=='F')tourOff();dock();
-  v==='R'?renderResults():v==='C'?renderC():renderEditor()}
+function syncHeader(v){
+  const isSar=v==='S'||(v==='R'&&R.topic==='sar');
+  $('pageKick').textContent=v==='C'?'China and AI':isSar?'SAR timelines · AI 2027':'TAI timelines';
+  $('pageH').textContent=v==='C'?'What do you expect?':isSar?'When will a Superhuman AI Researcher arrive?':'When will transformative AI arrive?';
+  $('pageSub').hidden=v==='C';
+  if(v!=='C')$('pageSubT').textContent=isSar?'SAR = AI that can do the best human AI researcher\'s job 30× faster with 30× more copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
+  $('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F';
+  if(v==='F'||(v==='R'&&R.topic==='tai'))$('def'+(v==='R'?'R':'F')).appendChild($('pageDef'));
+  if(v==='S'||(v==='R'&&R.topic==='sar'))$(v==='R'?'defRSar':'defS').appendChild($('sarDef'));
+}
+function route(){
+  const h=location.hash;
+  if(h==='#results-sar')R.topic='sar';
+  const v=(h==='#results'||h==='#results-sar')?'R':h==='#china'?'C':h==='#sar'?'S':'F';
+  ['F','S','C','R'].forEach(k=>{$('view'+k).hidden=k!==v;k===v?$('tab'+k).setAttribute('aria-current','page'):$('tab'+k).removeAttribute('aria-current')});
+  if(v==='R'){setSeg($('rTopic'),R.topic);$('rTaiWrap').hidden=R.topic!=='tai';$('rSarWrap').hidden=R.topic!=='sar'}
+  syncHeader(v);
+  if(v!=='F')tourOff();dock();
+  v==='R'?(R.topic==='sar'?renderSarResults():renderResults()):v==='C'?renderC():v==='S'?renderSarEditor():renderEditor()}
 window.addEventListener('hashchange',route);
 // The questionnaire lays itself out in percent, so it does not need a redraw on resize (a redraw would also drop the focus when a phone keyboard opens).
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('viewC').hidden)route()},80)});
-function start(){setMode(S.mode||'points');route();boot();bootC();
+function start(){setMode(S.mode||'points');setSarMode(SAR.mode||'points');route();boot();bootS();bootC();
   // A new user gets the walkthrough, and the cursor goes to the first empty year.
   let seen=true;try{seen=!!localStorage.getItem('tai-tour')}catch(e){}
   if(!seen&&!$('viewF').hidden){const y=[...document.querySelectorAll('#pointRows .y')].find(i=>!i.value);if(S.mode==='points'&&y)y.focus({preventScroll:true});tour(0)}}
