@@ -1365,24 +1365,34 @@ if('IntersectionObserver' in window){
 $('dockBtn').addEventListener('click',()=>{const onS=!$('viewS').hidden;const tgt=$(onS?'sSt2':'st2');tgt.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$(onS?'sName':'fName').focus({preventScroll:true})});
 
 /* ---------- walkthrough ---------- */
-// Runs one time for a new user. The small button next to the question runs it again.
+// Runs one time for a new user on TAI or SAR. The small button next to the question runs it again.
 // Each step outlines one part of the page. The text is in a bar at the bottom of the screen, so nothing on the page moves.
-const TOUR=[
-  [()=>S.mode==='dist'?'sliders':'pointsPanel',()=>'Start here. '+(S.mode==='dist'?'Drag the handles under the chart: the circles are the 25% and 75% quartiles, the square is the median.':'In each row, type the year before which you give TAI that chance. You can change the percentages and add rows.')+' "Distribution" gives you sliders instead.'],
-  [()=>'eChart',()=>'This is your curve. It changes as you '+(S.mode==='dist'?'move the handles.':'type, and you can drag the points on it.')],
-  [()=>'st2',()=>'Add your name and select "Submit forecast". You can submit again later: the latest forecast under your name counts.'],
-  [()=>'tabR',()=>'After you submit, open "Everyone\'s forecasts" to compare your curve with the pooled forecast.'],
-];
+const TOUR={
+  tai:[
+    [()=>S.mode==='dist'?'sliders':'pointsPanel',()=>'Start here. '+(S.mode==='dist'?'Drag the handles under the chart: the circles are the 25% and 75% quartiles, the square is the median.':'In each row, type the year before which you give TAI that chance. You can change the percentages and add rows.')+' "Distribution" gives you sliders instead.'],
+    [()=>'eChart',()=>'This is your curve. It changes as you '+(S.mode==='dist'?'move the handles.':'type, and you can drag the points on it.')],
+    [()=>'st2',()=>'Add your name and select "Submit forecast". You can submit again later: the latest forecast under your name counts.'],
+    [()=>'tabR',()=>'After you submit, open "Everyone\'s forecasts" to compare your curve with the pooled forecast.'],
+  ],
+  sar:[
+    [()=>SAR.mode==='dist'?'sSliders':'sPointsPanel',()=>'Start here. '+(SAR.mode==='dist'?'Drag the handles under the chart: the circles are the 25% and 75% quartiles, the square is the median.':'In each row, type the year before which you give SAR that chance. You can change the percentages and add rows.')+' "Distribution" gives you sliders instead.'],
+    [()=>'sChart',()=>'This is your SAR curve. It updates as you '+(SAR.mode==='dist'?'move the handles.':'type, and you can drag the points on it.')+' When you return after discussion, your Round 1 curve stays shown as a dashed line.'],
+    [()=>'sSt2',()=>'Add your name and submit Round 1. After the group discussion, come back under the same name to adjust your curve and tag whose model changed your view the most.'],
+    [()=>'tabR',()=>'Open "Everyone\'s forecasts" (and switch to SAR) to see the pooled before/after curve, how everyone\'s medians shifted, and the influence network.'],
+  ],
+};
+let activeTour='tai';
 function tourOff(){$('coach').hidden=true;document.body.classList.remove('coaching');document.querySelectorAll('.tourOn').forEach(e=>e.classList.remove('tourOn'));dock()}
-function tour(i){tourOff();
-  if(i==null||i>=TOUR.length){try{localStorage.setItem('tai-tour','1')}catch(e){}return}
-  const [id,text]=TOUR[i],t=$(id()),last=i===TOUR.length-1,c=$('coachT');
-  c.textContent='';c.append(el('b',null,(i+1)+' of '+TOUR.length+' · '),text());
-  $('coachNext').textContent=last?'Done':'Next';$('coachNext').onclick=()=>tour(i+1);$('coachSkip').hidden=last;
+function tour(i,kind){tourOff();
+  const k=kind||activeTour||(!$('viewS').hidden?'sar':'tai'),steps=TOUR[k];activeTour=k;
+  if(i==null||i>=steps.length){try{localStorage.setItem(k+'-tour','1')}catch(e){}return}
+  const [id,text]=steps[i],t=$(id()),last=i===steps.length-1,c=$('coachT');
+  c.textContent='';c.append(el('b',null,(i+1)+' of '+steps.length+' · '),text());
+  $('coachNext').textContent=last?'Done':'Next';$('coachNext').onclick=()=>tour(i+1,k);$('coachSkip').hidden=last;
   $('coach').hidden=false;document.body.classList.add('coaching');t.classList.add('tourOn');dock();
   t.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('coachSkip').addEventListener('click',()=>tour(null));
-$('tourBtn').addEventListener('click',()=>tour(0));
+$('tourBtn').addEventListener('click',()=>tour(0,!$('viewS').hidden?'sar':'tai'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('coach').hidden)tour(null)});
 
 /* ---------- routing + start ---------- */
@@ -1392,9 +1402,19 @@ function syncHeader(v){
   $('pageH').textContent=v==='C'?'What do you expect?':isSar?'When will a Superhuman AI Researcher arrive?':'When will transformative AI arrive?';
   $('pageSub').hidden=v==='C';
   if(v!=='C')$('pageSubT').textContent=isSar?'SAR = an AI system that can do the best human AI researcher\'s job on all cognitive AI research tasks, faster, and cheaply enough to run lots of copies.':'TAI = AI capable of performing 98% of current (2026) remote jobs.';
-  $('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F';
+  $('hero').hidden=v!=='R';$('tourBtn').hidden=v!=='F'&&v!=='S';
   if(v==='F'||(v==='R'&&R.topic==='tai'))$('def'+(v==='R'?'R':'F')).appendChild($('pageDef'));
   if(v==='S'||(v==='R'&&R.topic==='sar'))$(v==='R'?'defRSar':'defS').appendChild($('sarDef'));
+}
+function maybeAutoTour(v){
+  if(v!=='F'&&v!=='S')return;
+  const k=v==='S'?'sar':'tai';
+  let seen=true;try{seen=!!localStorage.getItem(k+'-tour')}catch(e){}
+  if(!seen){
+    const sel=v==='S'?'#sPointRows .y':'#pointRows .y',mode=v==='S'?SAR.mode:S.mode;
+    const y=[...document.querySelectorAll(sel)].find(i=>!i.value);if(mode==='points'&&y)y.focus({preventScroll:true});
+    tour(0,k);
+  }
 }
 function route(){
   const h=location.hash;
@@ -1403,15 +1423,14 @@ function route(){
   ['F','S','C','R'].forEach(k=>{$('view'+k).hidden=k!==v;k===v?$('tab'+k).setAttribute('aria-current','page'):$('tab'+k).removeAttribute('aria-current')});
   if(v==='R'){setSeg($('rTopic'),R.topic);$('rTaiWrap').hidden=R.topic!=='tai';$('rSarWrap').hidden=R.topic!=='sar'}
   syncHeader(v);
-  if(v!=='F')tourOff();dock();
-  v==='R'?(R.topic==='sar'?renderSarResults():renderResults()):v==='C'?renderC():v==='S'?renderSarEditor():renderEditor()}
+  tourOff();dock();
+  v==='R'?(R.topic==='sar'?renderSarResults():renderResults()):v==='C'?renderC():v==='S'?renderSarEditor():renderEditor();
+  maybeAutoTour(v);
+}
 window.addEventListener('hashchange',route);
 // The questionnaire lays itself out in percent, so it does not need a redraw on resize (a redraw would also drop the focus when a phone keyboard opens).
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('viewC').hidden)route()},80)});
-function start(){setMode(S.mode||'points');setSarMode(SAR.mode||'points');route();boot();bootS();bootC();
-  // A new user gets the walkthrough, and the cursor goes to the first empty year.
-  let seen=true;try{seen=!!localStorage.getItem('tai-tour')}catch(e){}
-  if(!seen&&!$('viewF').hidden){const y=[...document.querySelectorAll('#pointRows .y')].find(i=>!i.value);if(S.mode==='points'&&y)y.focus({preventScroll:true});tour(0)}}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('viewR').hidden)R.topic==='sar'?renderSarResults():renderResults();else if(!$('viewS').hidden)renderSarEditor();else if(!$('viewF').hidden)renderEditor()},80)});
+function start(){setMode(S.mode||'points');setSarMode(SAR.mode||'points');route();boot();bootS();bootC();}
 start();
 </script>
 </body>
