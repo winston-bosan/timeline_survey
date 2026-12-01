@@ -363,8 +363,6 @@ body.docked{padding-bottom:84px}
         </div>
         <form class="form" id="sForm">
           <label>Name<input type="text" id="sName" maxlength="80" required autocomplete="name"></label>
-          <label>Organization (optional)<input type="text" id="sOrg" maxlength="80" list="orgList" autocomplete="organization"></label>
-          <label>Years of relevant experience<input type="number" id="sYears" min="0" max="70" step="1" value="0"></label>
           <div class="updateBox" id="sUpdateBox" hidden>
             <div class="ubHead"><span>After the discussion: whose model changed your view the most?</span></div>
             <div class="form">
@@ -474,12 +472,12 @@ body.docked{padding-bottom:84px}
       </div>
 
       <div id="defRSar"></div>
-      <details class="panel" id="srOrgs"><summary>Organizations</summary>
+      <details class="panel" id="srOrgs" hidden><summary>Organizations</summary>
         <p class="note">Tick an organization to draw the pooled line of its SAR forecasters. Up to four at a time.</p>
         <div class="tblw"><table><thead><tr><th>Show</th><th>Organization</th><th class="num">Forecasters</th><th class="num">Median</th></tr></thead><tbody id="srOBody"></tbody></table></div>
       </details>
       <details class="panel" id="srIndiv"><summary>Individual SAR forecasts</summary>
-        <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th>Organization</th><th class="num">Round 1</th><th class="num">Latest</th><th class="num">Shift</th><th>Most influenced by</th><th>Note</th></tr></thead><tbody id="srBody"></tbody></table></div>
+        <div class="tblw"><table><thead><tr><th>Show</th><th>Name</th><th class="num">Round 1</th><th class="num">Latest</th><th class="num">Shift</th><th>Most influenced by</th><th>Note</th></tr></thead><tbody id="srBody"></tbody></table></div>
       </details>
     </div>
   </section>
@@ -1102,7 +1100,7 @@ function sarNameHint(){
   if(hist){
     box.textContent='"'+hist.name+'" has '+(hist.count>1?hist.count+' SAR forecasts (Round 1 median '+hist.firstMedStr+', latest '+hist.latestMedStr+')':'a Round 1 SAR forecast (median '+hist.firstMedStr+')')+'. Submitting logs a new updated forecast while keeping Round 1 for comparison. ';
     const b1=el('button','btn link','Load Round 1');b1.type='button';
-    b1.addEventListener('click',()=>{loadSarForecast(hist.first.raw);if(!$('sOrg').value)$('sOrg').value=hist.org});
+    b1.addEventListener('click',()=>{loadSarForecast(hist.first.raw)});
     box.appendChild(b1);
     if(hist.count>1){
       box.appendChild(document.createTextNode(' · '));
@@ -1117,9 +1115,9 @@ $('sIsUpdate').addEventListener('change',e=>{SAR.isUpdate=e.target.checked;SAR.u
 $('sInfluenced').addEventListener('input',()=>{SAR.influencedBy=$('sInfluenced').value;persistSar();renderSarPeerChips()});
 $('sNote').addEventListener('input',()=>{SAR.note=$('sNote').value;persistSar()});
 $('sInfluenced').value=SAR.influencedBy||'';$('sNote').value=SAR.note||'';
-[['sName','fName'],['sOrg','fOrg'],['sYears','fYears']].forEach(([a,b])=>{$(a).value=$(b).value;
-  $(a).addEventListener('input',()=>{$(b).value=$(a).value;$(b).dispatchEvent(new Event('input'));if(a==='sName')sarNameHint()});
-  $(b).addEventListener('input',()=>{$(a).value=$(b).value;if(a==='sName')sarNameHint()})});
+[['sName','fName']].forEach(([a,b])=>{$(a).value=$(b).value;
+  $(a).addEventListener('input',()=>{$(b).value=$(a).value;$(b).dispatchEvent(new Event('input'));sarNameHint()});
+  $(b).addEventListener('input',()=>{$(a).value=$(b).value;sarNameHint()})});
 
 let sarBusy=false;
 function sayS(t,err){const s=$('sStatus');s.textContent=t;s.className='note'+(err?' err':'')}
@@ -1133,7 +1131,7 @@ function updateSarSubmit(){
 $('sForm').addEventListener('submit',async e=>{e.preventDefault();if(sarBusy||!SR.ok||!lastSarModel||!lastSarModel.ok)return;
   const name=$('sName').value.trim();if(!name){sayS('Add your name.',true);$('sName').focus();return}
   const hist=mySarHistory(),round=hist?hist.count+1:(SAR.isUpdate?2:1);
-  const row={tab:'sar',at:new Date().toISOString(),name,org:canonOrg($('sOrg').value),years:clamp(Math.round(+$('sYears').value||0),0,70),
+  const row={tab:'sar',at:new Date().toISOString(),name,org:'',years:'',
     definition:'AI 2027 Superhuman AI Researcher (SAR)',mode:SAR.mode,
     points:SAR.mode==='points'?SAR.points.filter(q=>Number.isFinite(q.year)&&q.year>NOW&&q.p>0&&q.p<100).map(q=>({p:q.p,year:q.year})):[],
     comps:SAR.mode==='dist'?SAR.comps.map(c=>({lo:+c.lo.toFixed(2),mid:+c.mid.toFixed(2),hi:+c.hi.toFixed(2),w:c.w})):[],
@@ -1313,7 +1311,7 @@ function renderSarResults(){
   $('srVizEmpty').hidden=hasViz;$('srVizBody').hidden=!hasViz;
   if(!hasViz)$('srVizEmpty').textContent='No post-discussion updates yet. After participants update their SAR forecasts and tag whose model changed their view, the shift chart and influence network will appear here.';
   else{renderSarShiftChart($('srShiftChart'),updaters);renderSarNetwork($('srNetChart'),$('srLeaders'),hist)}
-  const ob=$('srOBody');ob.textContent='';$('srOrgs').querySelector('summary').textContent='Organizations ('+orgs.length+')';
+  const ob=$('srOBody');ob.textContent='';$('srOrgs').hidden=!orgs.length;$('srOrgs').querySelector('summary').textContent='Organizations ('+orgs.length+')';
   const used=Object.values(SR.orgShow);
   orgs.forEach(g=>{const tr=document.createElement('tr'),c0=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=g.on;cb.disabled=!g.on&&used.length>=4;cb.setAttribute('aria-label','Show '+g.name+' on the SAR chart');
     cb.addEventListener('change',()=>{if(cb.checked){const f=[1,2,3,4].find(n=>!Object.values(SR.orgShow).includes(n));if(f)SR.orgShow[g.k]=f}else delete SR.orgShow[g.k];renderSarResults()});c0.appendChild(cb);
@@ -1324,7 +1322,7 @@ function renderSarResults(){
   hist.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(h=>{const tr=document.createElement('tr'),r=h.latest;
     const td=(v,c)=>{const e=document.createElement('td');if(c)e.className=c;e.textContent=v;tr.appendChild(e);return e};
     const c0=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!SR.overlay[r.id];cb.setAttribute('aria-label','Show '+h.name+' on the SAR chart');cb.addEventListener('change',()=>{SR.overlay[r.id]=cb.checked;renderSarResults()});c0.appendChild(cb);tr.appendChild(c0);
-    td(h.name+(myKey()&&h.key===myKey()?' (you)':''),'nm');td(h.org||'–','nm');
+    td(h.name+(myKey()&&h.key===myKey()?' (you)':''),'nm');
     td(h.firstMedStr,'num');td(h.updated?h.latestMedStr:'–','num');
     const fs=fmtShiftShort(h.delta),sTd=document.createElement('td');sTd.className='num';sTd.appendChild(el('span','delta '+fs.cls,h.updated?fs.text:'–'));tr.appendChild(sTd);
     td(h.influencedBy||'–','nm');td(h.note||'–','nm');body.appendChild(tr)});
